@@ -1,4 +1,4 @@
-import { FileText, House, LayoutGrid, UserRound } from 'lucide-react'
+import { FileSearch, FileText, House, LayoutGrid, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import ApiStatus from '../common/ApiStatus'
 import Brand from './Brand'
@@ -6,18 +6,22 @@ import Brand from './Brand'
 export default function Sidebar({ templates, onNavigate }) {
   const { pathname } = useLocation()
   const profile = pathname === '/dashboard/profile'
+  const jobs = pathname === '/dashboard/jobs'
 
   return (
     <div className="side-content">
       <Brand />
       <nav aria-label="Dashboard" onClick={onNavigate}>
-        <Link to="/dashboard" aria-current={!profile && !templates ? 'page' : undefined}>
+        <Link to="/dashboard" aria-current={!profile && !jobs && !templates ? 'page' : undefined}>
           <FileText size={19} />My resumes
         </Link>
         <Link to="/dashboard/profile" aria-current={profile ? 'page' : undefined}>
           <UserRound size={19} />Career profile
         </Link>
-        <Link to="/dashboard?view=templates" aria-current={!profile && templates ? 'page' : undefined}>
+        <Link to="/dashboard/jobs" aria-current={jobs ? 'page' : undefined}>
+          <FileSearch size={19} />Job analyzer
+        </Link>
+        <Link to="/dashboard?view=templates" aria-current={!profile && !jobs && templates ? 'page' : undefined}>
           <LayoutGrid size={19} />Templates
         </Link>
         <Link to="/"><House size={19} />Back to home</Link>

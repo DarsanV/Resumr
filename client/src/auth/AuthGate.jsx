@@ -18,7 +18,7 @@ export default function AuthGate({ guest = false }) {
   }
   if (guest && user) {
     const from = state?.from
-    const destination = typeof from === 'string' && /^\/dashboard(?:\/profile)?(?:\?|$)/.test(from)
+    const destination = typeof from === 'string' && /^\/dashboard(?:\/(?:profile|jobs))?(?:\?|$)/.test(from)
       ? from : '/dashboard'
     return <Navigate replace to={destination} />
   }

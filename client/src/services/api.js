@@ -26,6 +26,13 @@ export function errorMessage(error) {
 export function careerApi(accountId) {
   const headers = { 'X-Resumr-Account': accountId }
   return {
+    listAnalyses: signal => api.get('/api/job-analyses', { headers, signal }),
+    getAnalysis: id => api.get('/api/job-analyses/' + id, { headers }),
+    importJob: url => api.post('/api/job-analyses/extract', { url }, { headers }),
+    analyze: (job, id) => id
+      ? api.put('/api/job-analyses/' + id, job, { headers, timeout: 35000 })
+      : api.post('/api/job-analyses', job, { headers, timeout: 35000 }),
+    deleteAnalysis: id => api.delete('/api/job-analyses/' + id, { headers }),
     getProfile: signal => api.get('/api/profile', { headers, signal }),
     saveProfile: profile => api.put('/api/profile', profile, { headers }),
     deleteProfile: () => api.delete('/api/profile', { headers }),

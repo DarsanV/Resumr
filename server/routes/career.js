@@ -5,6 +5,7 @@ const validate = require("../middleware/validation");
 const { readSession, requireUser } = require("../middleware/auth");
 
 router.use(readSession, requireUser);
+router.use("/job-analyses", require("./jobAnalyses"));
 
 async function getProfile(owner) {
   const record = await Profile.findOne({ owner }).lean();

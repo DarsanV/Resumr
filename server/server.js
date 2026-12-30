@@ -1,6 +1,7 @@
 require("dotenv").config({ quiet: true });
 const mongoose = require("mongoose");
 const connectDB = require("./config/db");
+const JobAnalysis = require("./models/JobAnalysis");
 const User = require("./models/User");
 const { Profile, Resume } = require("./models/career");
 
@@ -16,7 +17,7 @@ async function startServer() {
   }
   const app = require("./app");
   await connectDB();
-  await Promise.all([User.init(), Profile.init(), Resume.init()]);
+  await Promise.all([User.init(), Profile.init(), Resume.init(), JobAnalysis.init()]);
   app.listen(PORT, () => console.log(`Resumr server running on port ${PORT}`));
 }
 

@@ -45,7 +45,16 @@ function validate(schema, message) {
   };
 }
 
+const job = z.strictObject({
+  title: required(160),
+  company: text(160).default(""),
+  location: text(160).default(""),
+  description: required(20000).min(60),
+});
+
 module.exports = {
+  job: validate(job, "Enter a job title and a description between 60 and 20,000 characters. Keep other fields within 160 characters."),
+  posting: validate(z.strictObject({ url: required(2048) }), "Enter a public job posting URL of up to 2,048 characters."),
   register: validate(register, "Enter a name, a valid email and a password of at least 12 characters (up to 72 bytes)."),
   login: validate(login, "Enter a valid email and password."),
   profile: validate(profile, "Check your name, email, links and section entries. Links must start with http:// or https://."),

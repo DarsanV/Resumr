@@ -104,3 +104,42 @@ Chromium checks covered 320, 375, 390, 768, 821, 900, 1024, 1280 and 1440 px. Te
 ### Limits and scope
 
 No blocking Day 2 or Day 3 issues remain. The production cookie check inspected response headers on a loopback test server. A hosted HTTPS deployment, physical devices and non-Chromium browsers were outside this run. Rate-limit counters are per process. See the README for deployment assumptions. Resume editing, export, AI generation and scoring remain outside Day 3. No commits or pushes were made in this session.
+
+## Day 4 — Job description analyzer — 2026-12-30
+
+### Baseline
+
+Started from clean commit `edffd72`. Reviewed the existing routes, shared Axios and authentication code, profile and draft storage, session and CSRF checks, development notes and tests. Before implementation, the Atlas lifecycle test, frontend ESLint, Vite build and Chromium Day 1–3 regression checks passed. There were no blocking regressions.
+
+### What changed
+
+- Added the protected `/dashboard/jobs` route and navigation, including the return path after sign-in. Users can paste text, import a public URL, review editable fields, and open, replace or delete saved reports. The page uses separate CSS and the existing dashboard shell, forms, dialogs and status controls.
+- Added owner-scoped `/api/job-analyses` endpoints and the JobAnalysis model. Reports record the job details, extracted requirements, profile snapshot, match result and timestamps. A failed replacement preserves the last saved report. Updating the master profile alone leaves older reports intact.
+- Added reusable Chat Completions and Gemini adapters. Only the reviewed description is sent as user data. The AI has no tools or access to the profile. Strict server validation checks all eight arrays, field sizes and source phrases. Scoring, relevant profile evidence, review items and suggestions are calculated locally.
+- Required technical skills have weight 2, preferred and soft skills weight 1. The percentage rounds the ratio of earned to available skill points. It is an estimate based on textual mentions. Education, experience and certification gaps need human review. No score is generated without skills to score or a profile to match.
+- Added Cheerio for HTML parsing and ipaddr.js for address classification. Public imports use standard HTTP(S) ports, DNS checks and address pinning on each hop, TLS checks, bounded redirects and content limits. Scripts are never executed. Unsupported pages return the user to manual entry.
+- Preserved session, exact-origin and custom-header controls. Limited imports to 10 attempts per account per minute and analysis creates and replacements together to 5. Provider errors are sanitized. See the [OWASP SSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) and [prompt injection guidance](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html).
+
+### Verification
+
+| Check | Observed result |
+| --- | --- |
+| Regressions | Chromium passed before and after implementation at 320, 390, 768 and 1440 px, covering public navigation, templates, auth, protected routes, profile CRUD, draft persistence, search, filtering and retry. |
+| URL import | Live HTTPS extraction succeeded on public Greenhouse job pages for Canonical and Tailscale. Chromium verified editable Canonical fields and manual fallback for a blocked private URL. A non-posting URL returned the fallback response. Local tests covered JSON-LD, DOM text, script removal, unsafe destinations, mixed DNS, redirects and challenge pages. |
+| AI and matching | Five local test groups passed. Provider responses were simulated for both adapters. Checked strict JSON, missing configuration, unsupported phrases, prompt separation, timeouts, overload, skill boundaries, weighted scores and absent profile or skills. |
+| Live data | Atlas ping and the expanded Express integration test passed with mocked AI transport. Verified authenticated CRUD, field validation, CSRF, throttling, cross-account restrictions, stored snapshots, failed replacement, profile change and deletion. Test records were removed. |
+| Day 4 UI | Chromium exercised manual input, real URL import, missing-key handling, history after reload, edit, replacement and deletion. The report flow used a simulated provider and live Atlas. Checked horizontal overflow at 320, 390, 768, 851, 1024, 1101 and 1440 px. Keyboard checks covered input switching, focus on fallback and Escape. Axe reported zero violations in five tested states using WCAG 2 A/AA and 2.1 A/AA tags. |
+| Build and lint | Client ESLint and Vite build passed. ESLint recommended rules with Node globals and Node syntax checks passed on 18 server files. Express has no compilation step. A clean temporary production-only dependency install started with `NODE_ENV=production`, connected to Atlas and returned health 200 and anonymous job history 401. |
+
+### Configuration and limits
+
+The initial run used simulated provider responses because no key was configured. The live follow-up below completes Gemini verification. Configure `AI_PROVIDER`, `AI_MODEL` and `AI_API_KEY` on the server as described in the README. `AI_ENDPOINT` is optional for compatible chat providers. Restricted and JavaScript-only pages can require manual input. Automated browser checks used Chromium viewports. They do not establish full accessibility conformance. Company verification, Verify AI and resume generation were excluded. No commits or pushes were made.
+
+### Day 4 live Gemini verification — 2026-12-30
+
+- Verified provider access using Google's model list. Replaced the model placeholder in the ignored local server configuration with [Gemini 3.1 Flash-Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite). The key stays on the server.
+- Added an opt-in `npm run test:ai` check. The final run used the real provider and a fictional posting. All eight categories had source-backed results, and the test profile matched React and lacked TypeScript.
+- A public posting initially failed response validation, then passed when repeated. The analyzer now drops individual unsupported phrases before scoring, stores the omission count and displays a warning. Invalid structures, unsafe strings and results without any verified requirements still fail. Improved the company field fallback for job pages with variant title metadata.
+- A live Chromium run imported a public Greenhouse job, created an authenticated report through Gemini and Atlas (HTTP 201), then replaced it with a manual description using Gemini (HTTP 200). Reload, history, score, profile snapshot after a profile edit, deletion, keyboard navigation and manual fallback passed. The test account, profile and reports were removed and cleanup was verified.
+- The live browser run checked seven widths from 320 to 1440 px. Axe reported zero violations in five tested states. Both ESLint checks, Node syntax checks for 19 server files and the Vite production build passed. Express runs directly from JavaScript.
+- Five local test groups and the Atlas integration suite passed with simulated AI for deterministic checks, including excluded phrases, scoring, provider failures, throttling and ownership. Only Gemini was tested with a live provider. Results can vary by posting, so users should review the extracted text. No commits or pushes were made.

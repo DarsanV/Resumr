@@ -3,6 +3,7 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const { rateLimit } = require("express-rate-limit");
 const auth = require("./routes/auth");
+const ServiceError = require("./services/ServiceError");
 const career = require("./routes/career");
 
 const app = express();
@@ -39,6 +40,9 @@ app.use((req, res) => res.status(404).json({ success: false, message: "Route not
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
+  if (error instanceof ServiceError) {
+    return res.status(error.status).json({ success: false, message: error.message });
+  }
   if (error.code === 11000 && error.keyPattern?.email) {
     return res.status(409).json({ success: false, message: "An account with this email already exists." });
   }

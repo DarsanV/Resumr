@@ -28,6 +28,7 @@ const resumeSchema = new Schema({
 resumeSchema.index({ owner: 1, createdAt: -1 });
 
 module.exports = {
+  careerSchema: career,
   Profile: model("Profile", profileSchema),
   Resume: model("Resume", resumeSchema),
 };

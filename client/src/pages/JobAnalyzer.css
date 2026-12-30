@@ -1,0 +1,86 @@
+.jobs { max-width: 1100px; margin: 0 auto; overflow-wrap: anywhere; }
+.job-heading, .job-actions, .job-switch, .job-history h2,
+.job-switch button, .job-actions .danger, .job-tags li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.job-heading { justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+.jobs h1 { scroll-margin-top: 24px; outline: none; }
+.jobs > .success { margin-top: 18px; }
+.job-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 31%);
+  align-items: start;
+  gap: 24px;
+  margin-top: 28px;
+}
+.job-panel { min-width: 0; padding: clamp(20px, 2.5vw, 32px); box-shadow: var(--shadow); }
+.job-panel h2 { font-size: 1.3rem; letter-spacing: -.035em; }
+.job-panel h3 { font-size: 1.02rem; letter-spacing: -.02em; margin: 24px 0 10px; }
+.job-panel p, .job-panel li { font-size: .94rem; }
+.job-panel h2 + p, .job-panel p + p { margin-top: 9px; }
+.job-panel .fields { gap: 18px; }
+.job-panel fieldset { display: grid; gap: 18px; padding: 0; margin: 0; border: 0; min-width: 0; }
+.job-panel label span { font-weight: 400; color: var(--muted); }
+.job-panel .fields small { text-align: right; margin-top: -10px; }
+.job-panel textarea { min-height: 190px; }
+.job-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.job-switch {
+  padding: 5px;
+  margin: 22px 0;
+  border-radius: 12px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+}
+.job-switch button {
+  flex: 1;
+  justify-content: center;
+  padding: 10px 2px;
+  color: var(--muted);
+  border-radius: 8px;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.job-switch button[aria-pressed=true] { color: var(--brand-deep); background: white; box-shadow: 0 1px 6px #2315521a; }
+.job-switch button:hover, .job-panel summary:hover { color: var(--brand-deep); }
+.job-actions { flex-wrap: wrap; gap: 14px; }
+.job-actions .danger { padding: 10px; font-size: .92rem; font-weight: 600; }
+.job-history { padding: 22px; }
+.job-history h2 { font-size: 1.1rem; margin-bottom: 18px; }
+.job-history svg, .job-panel a, .job-panel summary { color: var(--brand-deep); }
+.job-history ul, .job-tags { list-style: none; padding: 0; margin: 0; }
+.job-history ul { max-height: 65vh; overflow-y: auto; margin-inline: -10px; padding: 6px; }
+.job-history li + li { margin-top: 5px; }
+.job-history button { width: 100%; padding: 12px; border-radius: 10px; text-align: left; }
+.job-history button:hover { background: var(--canvas); }
+.job-history button[aria-current] { background: var(--tint); }
+.job-history span { display: flex; justify-content: space-between; gap: 6px; font-weight: 600; }
+.job-history small { display: block; margin-top: 4px; color: var(--muted); }
+.job-history b { color: var(--brand-deep); white-space: nowrap; }
+.job-report { display: grid; min-width: 0; gap: 18px; }
+.job-report .job-actions, .jobs dialog .job-actions { margin-top: 18px; }
+.job-panel a { text-decoration: underline; }
+.job-panel details { margin-top: 14px; }
+.job-panel summary { cursor: pointer; padding-block: 5px; font-weight: 600; font-size: .92rem; }
+.job-description { white-space: pre-wrap; }
+.job-match strong { font-size: 1.85rem; line-height: 1; letter-spacing: -.04em; color: var(--brand-deep); }
+.job-panel progress { display: block; width: 100%; height: 14px; accent-color: var(--brand); margin: 12px 0; }
+.job-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.job-tags li { max-width: 100%; font-weight: 500; border-radius: 8px; background: var(--tint); color: var(--brand-deep); padding: 5px 10px; }
+.job-tags.found li { color: #05654e; background: #e1f7ef; }
+.job-tags.missing li { color: #914508; background: #fff0de; }
+.job-list { margin: 8px 0 0; padding-left: 20px; }
+.job-list li + li { margin-top: 7px; }
+.job-list li::marker { color: var(--brand); }
+@media (max-width: 1100px) and (min-width: 1024px), (max-width: 850px) {
+  .job-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+@media (max-width: 560px) {
+  .job-panel { padding: 18px; }
+  .job-switch { gap: 2px; }
+  .job-switch button { font-size: .84rem; gap: 5px; }
+  .job-pair { grid-template-columns: minmax(0, 1fr); }
+  .job-actions .button { width: 100%; }
+}
+.job-warning { background: #fff3e5; color: #80400d; padding: 12px 14px; border-radius: 10px; }

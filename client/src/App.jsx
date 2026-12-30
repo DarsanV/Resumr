@@ -7,6 +7,7 @@ import DashboardLayout from './layouts/DashboardLayout'
 import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import AuthPage from './pages/AuthPage'
+import JobAnalyzer from './pages/JobAnalyzer'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
 
@@ -38,6 +39,7 @@ export default function App() {
         <Route element={<AuthGate />}>
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="jobs" element={<JobAnalyzer />} />
             <Route path="profile" element={<Profile />} />
           </Route>
         </Route>
