@@ -1,38 +1,27 @@
-
-const express = require("express");
-const cors = require("cors");
-const dotenv = require("dotenv");
+require("dotenv").config({ quiet: true });
+const mongoose = require("mongoose");
 const connectDB = require("./config/db");
+const User = require("./models/User");
+const { Profile, Resume } = require("./models/career");
 
-dotenv.config();
-
-const app = express();
-
-app.use(cors({
-  origin: process.env.CLIENT_URL
-}));
-
-app.use(express.json());
-
-app.get("/api/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Resumr API is running"
-  });
-});
-
-const startServer = async () => {
-  try {
-    await connectDB();
-
-    const PORT = process.env.PORT || 5001;
-
-    app.listen(PORT, () => {
-      console.log(`Resumr server running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error("Server startup failed:", error.message);
+async function startServer() {
+  const { CLIENT_URL, JWT_SECRET, MONGODB_URI, NODE_ENV, PORT = 5001 } = process.env;
+  if (!MONGODB_URI || !JWT_SECRET || Buffer.byteLength(JWT_SECRET.trim()) < 32) {
+    throw new Error("Missing database URI or signing key");
   }
-};
+  const client = new URL(CLIENT_URL);
+  if (client.origin !== CLIENT_URL || !["http:", "https:"].includes(client.protocol)
+      || (NODE_ENV === "production" && client.protocol !== "https:")) {
+    throw new Error("Invalid client origin");
+  }
+  const app = require("./app");
+  await connectDB();
+  await Promise.all([User.init(), Profile.init(), Resume.init()]);
+  app.listen(PORT, () => console.log(`Resumr server running on port ${PORT}`));
+}
 
-startServer();
+startServer().catch(async error => {
+  console.error("Startup failed. Check CLIENT_URL, MONGODB_URI, JWT_SECRET and database access.", error.name);
+  await mongoose.disconnect();
+  process.exitCode = 1;
+});
