@@ -1,0 +1,16 @@
+:root {
+  --ink: #17182f;
+  --muted: #5e6379;
+  --subtle: #70758a;
+  --line: #e6e6f0;
+  --canvas: #f8f9fd;
+  --paper: #fff;
+  --brand: #6545e7;
+  --brand-deep: #5032c7;
+  --tint: #f0edff;
+  --success: #087d5f;
+  --radius: 16px;
+  --shadow: 0 6px 24px rgb(30 22 73 / 6%);
+  --wrap: 1180px;
+  --gutter: clamp(20px, 5.5vw, 88px);
+}

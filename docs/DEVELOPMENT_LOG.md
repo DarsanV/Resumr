@@ -65,3 +65,42 @@ The most likely cause of the original TLS failure was the missing Atlas IP acces
 No live connectivity blockers remain. The staged Git cleanup still requires approval to commit. Previous commits retain the old credential. No history was rewritten.
 
 References include [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/), [TLS alert definitions](https://www.rfc-editor.org/rfc/rfc8446.html#section-6.2) and [GitHub's credential remediation guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+
+## Day 2 regression and Day 3 — 2026-12-30
+
+### Baseline and regression
+
+Reviewed all four Git commits, the existing working tree, both development logs and the client and server source before editing. The Day 2 frontend already had uncommitted changes. The cleanup recorded as pending above is now in commit `e29d7ae`. Both local environment files remain ignored.
+
+No development servers were listening on the configured ports. Started Vite and Express, verified an authenticated Atlas ping and confirmed Chromium received the live API health response. Atlas used the configured TLS settings without overrides.
+
+Chromium checks covered 320, 375, 390, 768, 821, 900, 1024, 1280 and 1440 px. Tested navigation, all three template previews, template selection, draft validation and creation, temporary draft reset on reload, search, filters, mobile menus, Escape, fallback navigation and the offline indicator. A deliberately aborted health request produced the expected network error. Fixed keyboard focus restoration after closing dialogs and focus on linked sections. Labeled the illustrative AI tip and ATS score directly on the hero. Repeated the regression checks, ESLint and Vite build before beginning Day 3.
+
+### Day 3 implementation
+
+- Added registration, login, logout and current-user endpoints. React restores the session on reload, guards dashboard routes, and preserves the intended destination and template through authentication.
+- Added a master profile with personal information, education, skills, experience, projects and certifications. Users can save, retrieve, replace and delete their own profile. Deletion requires confirmation in the UI.
+- Replaced temporary drafts with MongoDB records. The server copies the current profile into each new resume. Later edits and profile deletion leave the saved resume unchanged. Without a profile, the draft stays blank.
+- Kept fictional samples distinct from drafts. Added loading, success, empty, validation, failure and retry states. Updated setup and API documentation.
+
+### Security decisions
+
+- The account model restricts serialized fields to ID, name and email. A unique normalized email index prevents duplicate accounts. Bcrypt uses cost 12 with a 12-character minimum and a 72-byte maximum. See [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+- Signed JWTs expire after seven days. Each request checks a server-side session ID. Logout revokes that ID and clears the cookie. Each account retains at most ten session IDs. The host-only HttpOnly cookie uses SameSite Strict and gains Secure and the __Host- prefix in production. See [OWASP session management guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+- State changes including login and logout require the configured frontend origin and a custom header. CORS allows credentials for that origin. See [OWASP guidance for API requests](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+- Validated request shapes, limited request sizes and rate-limited API traffic and failed authentication attempts. Profile and resume queries use the authenticated owner. The client includes an account ID guard to prevent a stale tab from writing to a different session.
+- Generated the local signing key in the ignored server environment file. No credentials were added to examples or client code.
+
+### Final verification
+
+| Check | Result |
+| --- | --- |
+| Client | ESLint and Vite production build passed. |
+| Server | Node syntax checks and ESLint recommended rules with Node globals passed for all 10 JavaScript files. |
+| Live API | The opt-in test in `server/test/live.test.js` passed against Atlas with local and production cookie settings. Checked ping, health, CORS, CSRF, malformed input, password limits and hashing, duplicate accounts, invalid credentials, login, logout, revoked and invalid sessions, profile CRUD, blank and populated drafts, snapshot independence, ownership isolation and throttling. |
+| Browser | Live Chromium flows passed at 1440, 768, 390 and 320 px. Verified navigation, authentication, protected redirects, template preservation, session reload, profile CRUD, draft persistence across logout and login, snapshot previews, search and filtering. Checked visible layout and horizontal overflow. A simulated 503 verified the retry path. No unexpected console or page errors remained. |
+| Test data | The API and browser checks removed their generated accounts, profiles and resumes. |
+
+### Limits and scope
+
+No blocking Day 2 or Day 3 issues remain. The production cookie check inspected response headers on a loopback test server. A hosted HTTPS deployment, physical devices and non-Chromium browsers were outside this run. Rate-limit counters are per process. See the README for deployment assumptions. Resume editing, export, AI generation and scoring remain outside Day 3. No commits or pushes were made in this session.

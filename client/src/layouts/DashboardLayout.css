@@ -1,0 +1,48 @@
+.dashboard-layout { min-height: 100svh; display: grid; grid-template-columns: 250px minmax(0, 1fr); background: var(--canvas); }
+.dashboard-layout aside { background: white; border-right: 1px solid var(--line); }
+aside .side-content { position: sticky; top: 0; padding: 20px; min-height: 100svh; }
+.side-content { display: flex; flex-direction: column; gap: 36px; }
+.side-content .brand { margin-left: 10px; }
+.side-content nav { display: grid; gap: 8px; }
+.side-content nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: .96rem;
+}
+.side-content nav a:hover { background: var(--canvas); }
+.side-content nav a[aria-current] { color: var(--brand-deep); background: var(--tint); font-weight: 600; }
+.side-content .api-status { margin: auto 0 8px 12px; }
+.dashboard-content { --pad: clamp(20px, 4vw, 64px); }
+.dashboard-content main { max-width: 1280px; margin: 0 auto; padding: 52px var(--pad); }
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  min-height: 82px;
+  padding-inline: var(--pad);
+  gap: 12px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.dashboard-header .brand, .dashboard-header .icon-button, dialog .side-content .brand { display: none; }
+.account-name { margin-left: auto; color: var(--brand-deep); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.logout { display: inline-flex; align-items: center; gap: 7px; padding: 10px; font-size: .9rem; color: var(--muted); white-space: nowrap; }
+.logout:hover { color: var(--brand-deep); }
+.logout-error { padding: 12px var(--pad); }
+@media (max-width: 1023px) {
+  .dashboard-layout { display: block; }
+  .dashboard-layout aside, .dashboard-header > span:first-of-type { display: none; }
+  .dashboard-header .icon-button, .dashboard-header .brand { display: inline-flex; }
+  .dashboard-header .icon-button { margin-left: -10px; }
+  .dashboard-header { min-height: 68px; gap: 6px; }
+  .dashboard-content main { padding-block: 36px; }
+}
+@media (max-width: 540px) {
+  .account-name { display: none; }
+  .logout { margin-left: auto; padding-inline: 2px; }
+}
