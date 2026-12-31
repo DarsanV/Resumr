@@ -1,8 +1,10 @@
 .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.gallery-card { overflow: hidden; box-shadow: var(--shadow); transition: border-color .2s; }
+.gallery-card { position: relative; overflow: hidden; box-shadow: var(--shadow); transition: border-color .2s; }
 .gallery-card:hover, .gallery-card:focus-within { border-color: var(--brand); }
 .gallery-card > button { display: block; width: 100%; text-align: left; }
-.gallery-card > button:focus-visible { outline-offset: -4px; }
+.gallery-card > button::after { content: ""; position: absolute; inset: 0; }
+.gallery-card > button:focus-visible { outline: none; }
+.gallery-card > button:focus-visible::after { outline: 3px solid var(--brand); outline-offset: -4px; }
 .thumbnail {
   aspect-ratio: 1.2;
   padding: 9% 12% 0;
@@ -15,7 +17,7 @@
 .gallery-label { display: flex; align-items: center; justify-content: space-between; font-size: 1.1rem; font-weight: 600; padding: 20px; }
 .gallery-label svg { color: var(--subtle); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .gallery-card > button:hover .thumbnail .paper-container { transform: translateY(-6px); }
+  .gallery-card:hover .thumbnail .paper-container { transform: translateY(-6px); }
 }
 @media (max-width: 900px) {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Pencil, Trash2 } from 'lucide-react'
+import { Check, Pencil, Sparkles, Trash2 } from 'lucide-react'
 import Button from '../common/Button'
 
 const sections = [
@@ -86,6 +86,7 @@ export default function JobReport({ report, onEdit, onDelete, busy }) {
           <p className="job-description">{job.description}</p>
         </details>
         <div className="job-actions">
+          {!busy && <Button to={'/dashboard/generate?analysis=' + report.id}><Sparkles size={16} />Generate resume</Button>}
           <Button variant="outline" disabled={busy} onClick={onEdit}><Pencil size={16} />Edit job</Button>
           <button className="danger" disabled={busy} onClick={onDelete}><Trash2 size={16} />Delete</button>
         </div>

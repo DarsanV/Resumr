@@ -40,3 +40,4 @@
   .profile-actions { position: static; }
 }
 .required-note { white-space: nowrap; }
+.profile-form .achievements { margin-bottom: 20px; }

@@ -1,7 +1,7 @@
 const ServiceError = require("./ServiceError");
 
-const unavailable = () => new ServiceError(503, "AI analysis is not configured on this server. Your input is still available.");
-const invalid = () => new ServiceError(502, "The AI response could not be verified. Review the description and try again.");
+const unavailable = () => new ServiceError(503, "AI generation is not configured on this server. Your input is still available.");
+const invalid = () => new ServiceError(502, "The AI response could not be verified. Review your input and try again.");
 
 function chat({ key, model, instructions, input, schema }) {
   const endpoint = process.env.AI_ENDPOINT || "https://api.openai.com/v1/chat/completions";
@@ -40,16 +40,23 @@ async function generateStructured({ instructions, data, schema, validator }, sen
   const request = adapter({ key, model, instructions, input: JSON.stringify(data), schema });
   const signal = AbortSignal.timeout(25000);
   try {
-    const response = await send(request.endpoint, {
+    const options = {
       method: "POST", signal, redirect: "error",
       headers: { "Content-Type": "application/json", ...request.headers },
       body: JSON.stringify(request.body),
-    });
+    };
+    let response = await send(request.endpoint, options);
+    // A single retry for temporary gateway failures shares the original deadline.
+    if ([502, 503].includes(response.status) && !signal.aborted) {
+      await response.body?.cancel();
+      await require("node:timers/promises").setTimeout(350, undefined, { signal });
+      response = await send(request.endpoint, options);
+    }
     if (!response.ok) {
       await response.body?.cancel();
       if (response.status === 429) throw new ServiceError(429, "The AI provider is busy. Please wait before retrying.");
-      if ([408, 504].includes(response.status)) throw new ServiceError(504, "Analysis timed out. Please retry.");
-      throw new ServiceError(502, "The AI provider could not complete the analysis. Please try again later.");
+      if ([408, 504].includes(response.status)) throw new ServiceError(504, "The AI request timed out. Please retry.");
+      throw new ServiceError(502, "The AI provider could not complete the request. Please try again later.");
     }
     const chunks = [];
     let bytes = 0;
@@ -65,7 +72,7 @@ async function generateStructured({ instructions, data, schema, validator }, sen
     return result.data;
   } catch (error) {
     if (error instanceof ServiceError) throw error;
-    if (signal.aborted || error.name === "TimeoutError") throw new ServiceError(504, "Analysis timed out. Please retry.");
+    if (signal.aborted || error.name === "TimeoutError") throw new ServiceError(504, "The AI request timed out. Please retry.");
     if (error instanceof SyntaxError) throw invalid();
     throw new ServiceError(502, "Could not reach the AI provider. Try again later.");
   }

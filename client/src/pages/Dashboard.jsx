@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
-import { Plus, Search } from 'lucide-react'
+import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom'
+import { Plus, Search, Sparkles, FileText, ChevronRight } from 'lucide-react'
 import { samples, templates } from '../data/resumes'
 import { useAuth } from '../auth/useAuth'
 import useResource from '../services/useResource'
@@ -15,19 +15,20 @@ import './Dashboard.css'
 export default function Dashboard() {
   const { career } = useAuth()
   const resource = useResource(career.getResumes, 'resumes')
-  const { data: drafts, setData: setDrafts } = resource
-  const [notice, setNotice] = useState('')
+  const { state } = useLocation()
+  const [notice, setNotice] = useState(state?.deleted ? 'Version deleted.' : '')
   const { templates: showTemplates } = useOutletContext()
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState('')
-  const [draftsOnly, setDraftsOnly] = useState(false)
+  const [filter, setFilter] = useState('all')
   const template = templates.find(item => item.id === params.get('template'))
   function closeForm() {
     setParams({}, { replace: true })
   }
 
   function addDraft(draft) {
-    setDrafts(current => [draft, ...current])
+    setFilter('drafts')
+    resource.setData(current => [draft, ...current])
     setNotice('Draft saved.')
     setQuery('')
     closeForm()
@@ -46,7 +47,11 @@ export default function Dashboard() {
 
   if (resource.loading || resource.error) return <LoadState {...resource} />
 
-  const resumes = draftsOnly ? drafts : [...drafts, ...samples]
+  const drafts = resource.data.filter(item => !item.seriesId)
+  const versions = resource.data.filter(item => item.seriesId)
+  const generated = versions.filter(item => item.status !== 'edited')
+  const edited = versions.filter(item => item.status === 'edited')
+  const resumes = filter === 'edited' ? edited : filter === 'generated' ? generated : filter === 'drafts' ? drafts : [...resource.data, ...samples]
   const visible = resumes.filter(item => item.title.toLowerCase().includes(query.trim().toLowerCase()))
 
   return (
@@ -57,13 +62,18 @@ export default function Dashboard() {
           <h1>My resumes</h1>
           <p>Fill in your <Link to="/dashboard/profile">career profile</Link> to add your details to new drafts.</p>
         </div>
-        <Button to="?template=modern"><Plus size={19} />Create resume</Button>
+        <div className="dashboard-actions">
+          <Button to="?template=modern" variant="outline"><Plus size={19} />Create resume</Button>
+          <Button to="/dashboard/generate"><Sparkles size={18} />Generate resume</Button>
+        </div>
       </div>
       {notice && <p className="success draft-note" role="status">{notice}</p>}
       <div className="resume-tools">
         <div className="filters" role="group" aria-label="Filter resumes">
-          <button aria-pressed={!draftsOnly} onClick={() => setDraftsOnly(false)}>All resumes</button>
-          <button aria-pressed={draftsOnly} onClick={() => setDraftsOnly(true)}>My drafts ({drafts.length})</button>
+          <button aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>All resumes</button>
+          <button aria-pressed={filter === 'drafts'} onClick={() => setFilter('drafts')}>My drafts ({drafts.length})</button>
+          <button aria-pressed={filter === 'generated'} onClick={() => setFilter('generated')}>Generated ({generated.length})</button>
+          {edited.length > 0 && <button aria-pressed={filter === 'edited'} onClick={() => setFilter('edited')}>Edited ({edited.length})</button>}
         </div>
         <label className="search"><Search size={18} />
           <input type="search" aria-label="Search resumes" placeholder="Search resumes" value={query}
@@ -72,11 +82,22 @@ export default function Dashboard() {
       </div>
       {visible.length > 0 ? (
         <section className="gallery" aria-label="Recent resumes">
-          {visible.map(resume => <ResumeCard key={resume.id} resume={resume} />)}
+          {visible.map(resume => resume.seriesId ? (
+            <Link key={resume.id} to={'/dashboard/resumes/' + resume.id} className="card version-card">
+              <span><FileText size={18} />Version {resume.version} · {resume.status === 'review' ? 'Needs review' : 'Reviewed'}</span>
+              <strong>{resume.title}</strong>
+              <p>{resume.targetRole || 'Edited resume'}</p>
+              <span>{resume.analysisId ? 'Job-specific' : 'General'} · {new Date(resume.createdAt).toLocaleDateString()}<ChevronRight size={18} /></span>
+            </Link>
+          ) : <ResumeCard key={resume.id} resume={resume} />)}
         </section>
       ) : query.trim() ? (
         <EmptyState title="No matching resumes">
           <Button variant="outline" onClick={() => setQuery('')}>Clear search</Button>
+        </EmptyState>
+      ) : filter === 'generated' ? (
+        <EmptyState title="No generated resumes yet">
+          <Button to="/dashboard/generate">Start from your profile</Button>
         </EmptyState>
       ) : (
         <EmptyState title="No drafts yet">

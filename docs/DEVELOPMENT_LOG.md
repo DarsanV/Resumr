@@ -143,3 +143,78 @@ The initial run used simulated provider responses because no key was configured.
 - A live Chromium run imported a public Greenhouse job, created an authenticated report through Gemini and Atlas (HTTP 201), then replaced it with a manual description using Gemini (HTTP 200). Reload, history, score, profile snapshot after a profile edit, deletion, keyboard navigation and manual fallback passed. The test account, profile and reports were removed and cleanup was verified.
 - The live browser run checked seven widths from 320 to 1440 px. Axe reported zero violations in five tested states. Both ESLint checks, Node syntax checks for 19 server files and the Vite production build passed. Express runs directly from JavaScript.
 - Five local test groups and the Atlas integration suite passed with simulated AI for deterministic checks, including excluded phrases, scoring, provider failures, throttling and ownership. Only Gemini was tested with a live provider. Results can vary by posting, so users should review the extracted text. No commits or pushes were made.
+
+## Day 5 — Resume generation and regression audit — 2026-12-31
+
+### Days 1–4
+
+Started at clean commit `62931cf`. Reviewed the source, configuration, package manifests, tests and both development logs before changes. Vite and Express started locally with the existing environments. Dependency trees resolved, the API health and CORS checks passed and Mongoose authenticated and pinged Atlas with TLS verification enabled.
+
+Chromium and axe identified a visible-label mismatch on the public template buttons. Moved decorative thumbnail content out of the controls and kept the full card clickable with visible keyboard focus. Applied the same fix to resume cards. The public checks then passed at mobile and desktop widths. An early repeat of the browser suite reached the shared IP limit. The isolated rerun passed without changing limits.
+
+### Implementation
+
+- Added protected general and job-specific setup, report preselection, role suggestions, readiness and preflight review. Added optional achievements in the existing certifications section. Saved achievements keep their original wording.
+- Extended Resume with immutable snapshots, generated content, job reference, current match, series and version metadata. Regeneration uses the latest profile and the original job copy, even when the saved report changes. Separate versions keep their own titles, status and timestamps.
+- Added a read-only Modern A4-style preview, manual fact review, version navigation, rename, regeneration and confirmed deletion. Recommendations and missing requirements stay outside the paper. The dashboard retains its drafts, samples, template selection and search.
+- Reused the existing AI adapters. The server limits provider input, omits dedicated contact and fixed identity fields, separates untrusted data from instructions and validates strict JSON. It accepts only existing entry indices, checks summary vocabulary against career evidence and limits each rewrite to its own description. A user must explicitly confirm accuracy to mark a version reviewed.
+- Reused the authenticated career router, CSRF checks, account guard, request size limits and per-account throttling. Added source timestamp checks, a per-account in-flight guard, UUID replay handling and unique MongoDB indexes. One retry for 502 or 503 shares the original AI deadline. Failed responses leave saved versions intact.
+
+### Verification
+
+| Area | Observed result |
+| --- | --- |
+| Public UI and drafts | Chromium passed navigation, template selection, dialog focus and Escape, 404, offline health, session restore, protected redirects, login and logout, profile CRUD, draft persistence and snapshot independence, search, filters and simulated 503 recovery. Public layout checks spanned 320–1440 px. Authenticated flows ran at 320, 390, 768 and 1440 px. |
+| Job analyzer | Public Canonical posting import, restricted URL fallback, manual entry, missing configuration, matching, scoring, history, replacement and deletion passed. Browser analysis used simulated AI and live Atlas. Five analyzer states had zero axe violations under WCAG 2.0 and 2.1 A/AA tags. |
+| Local tests | All 10 groups passed, including importer SSRF defenses, injection handling, scoring, malformed or oversized responses, fabricated qualifications and numbers, incorrect source indices, privacy, missing data, provider overload, timeouts and bounded retries. |
+| Atlas integration | Development and production cookie modes passed with simulated AI. Covered account validation, duplicates and revocation, CSRF, ownership, all six profile sections, draft and report CRUD, both resume modes, stale input, simultaneous requests, replay, limits, independent snapshots after changes and deletion, version history, rename, review and deletion. Temporary test accounts and owned records were removed. |
+| Live Gemini | `gemini-3.1-flash-lite` extracted all eight categories from a fictional posting. A separate job-specific resume check kept TypeScript in missing skills and preserved supplied contact and employer data. The first live general attempt failed the wording check and saved no version. After clarifying sparse-profile instructions and allowing a limited set of verb inflections, a new browser run returned 201, saved to Atlas and reloaded successfully. |
+| Generator UI | Chromium passed setup, profile readiness, preselection, keyboard use, loading, rejected claim and retry, generation, review, history, regeneration, rename, deletion and achievements. Checked overflow at 320, 375, 390, 540, 768, 850, 851, 1024, 1101, 1280 and 1440 px. Axe reported zero violations in 13 tested states. The final history assertion waits for the asynchronous list before counting versions. |
+| Build and runtime | Client ESLint and Vite production build passed. ESLint recommended rules with Node globals and syntax checks passed on 25 server files. Production-mode Express connected to Atlas and returned 200 for health and 401 for unauthenticated resume and job requests on a temporary local listener. |
+| Credentials | Both local environment files remain ignored. No current provider key, signing secret, database URI or database password matched the checked working files, staged diff, reachable Git patches or frontend build. The previously rotated credential remains in old history. |
+
+### Files and limits
+
+Client changes cover App, AuthGate, Sidebar, Dashboard, ResumeCard, TemplateGallery, ResumePaper, Profile, JobReport, JobAnalyzer styles, the API client and the new Generate, ResumeVersion and Generator styles. Server changes cover validation and shared throttling, career and job models, career, job and resume routes, the AI adapter, resume service, test scripts and integration tests. README documents setup, privacy and endpoints.
+
+No new dependencies or environment variables. No commits or pushes. The browser harness used temporary local Playwright and axe tooling. Automated Chromium checks do not establish full accessibility or device coverage. Production checks used loopback with production cookie headers, without a hosted HTTPS deployment. Word checks can reject valid paraphrases or miss a change of meaning. Review remains essential. Free-text redaction is best effort. The in-flight guard and rate limits are process-local. Advanced editing, PDF export and Verify AI remain out of scope.
+
+## Day 6 — Advanced resume editor — 2026-12-31
+
+### Baseline and regression
+
+Started with the uncommitted Day 5 work at HEAD `62931cf`. Reviewed the existing source, configuration, tests, README and development notes. Preserved that work. The baseline local tests, Atlas lifecycle, live Gemini extraction and targeted generation, Vite build and Chromium flows passed. No blocking Day 1–5 regression surfaced.
+
+Repeated the browser regressions after integrating the editor. Public navigation, templates, keyboard focus, 404, offline health, account lifecycle, protected routes, six profile sections, drafts, search and filters passed. Public URL extraction, restricted fallback, report matching and history, general and targeted resume generation, unsupported claims, retry, snapshot independence, review, rename, regeneration and deletion passed. The browser used simulated AI with live Atlas for these flows.
+
+### Editor behavior
+
+- Open an existing draft directly. Editing a generated or saved version creates a linked working draft. Duplicate starts a separate series. Each copy keeps the applicable profile, job, match and original generated content. Edits never update those sources.
+- Added editable contact information, summary, technical and soft skills, experience, projects, education, certifications, achievements and custom sections. Sections and individual entries have keyboard-operable controls for visibility, movement and removal. Empty and hidden content stays off the page.
+- Added a split workspace with mobile tabs, undo, redo, save status, template selection and full-screen preview. Classic, Modern, Minimal and the existing Studio option share a document structure. Typography, color, margins, spacing, visibility and ordering are saved per draft and version.
+- The A4 component measures unscaled text with the chosen styles, keeps headings with entries, splits oversized paragraphs, shows page warnings and supports zoom. It renders plain selectable text.
+- Writes debounce for 900 ms and run one at a time. A save acknowledges only the submitted edit state. An atomic revision check rejects stale requests. The browser keeps pending edits after failure, offers retry or a separate recovery copy and warns on unsaved navigation. Saving a version requires explicit fact review.
+- The writing assistant supports professional wording, shortening, clarity, bullets and tailoring. It shows original and suggested text and only applies an accepted suggestion. The provider receives the selected passage and optional matched job terms. Server checks cover structure, source words, quantities, selected qualifiers and output format. Signed labels distinguish rewrites of manual, profile and generated text. All editor operations retain ownership, CSRF and session protections.
+- Fixed an accessible-name mismatch on the Fit control, transient Retry contrast and the preview of a generated working copy before its first edit. Updated the test harness to use a shared browser context for two-tab testing and the actual generated wording for tailoring.
+
+### Verification
+
+| Area | Observed result |
+| --- | --- |
+| Automated tests | All 14 local test groups passed. Covered the previous importer, matching and generation cases plus five writing modes, private fields, unsupported claims, modified metrics, provenance tampering, strict layout and size checks. |
+| Live Gemini | Existing `gemini-3.1-flash-lite` configuration passed fictional job extraction, job-specific resume generation and shortening of an experience entry. Other writing modes used simulated provider responses. |
+| Atlas and API | Development and production cookie lifecycle checks passed. Verified authentication, ownership, CSRF, rate limiting, legacy draft editing, atomic revision conflicts, source and version independence, signed wording, immutable versions, duplication, idempotent version creation and cleanup. The final working-copy preview assertion also passed against Atlas. |
+| Chromium | Tested editing all sections, custom text including inert script markup, hiding, reordering, deleting, restoring, changing templates and styles, reset, live pagination, full-screen preview, zoom, AI comparison, retry, acceptance, rejection, tailoring, keyboard commands, manual save and autosave. Verified reload, a simulated 503, unsaved navigation, typing during a delayed save, two-tab conflict recovery, separate copies, version history and unchanged source profile. |
+| Layout and accessibility | Checked 320, 375, 390, 540, 768, 850, 851, 1024, 1101, 1280 and 1440 px. Axe returned zero violations in the final blank, assistant, mobile and desktop content and design, full-screen and tailored editor checks under WCAG 2.0 and 2.1 A/AA tags. The long Atlas-backed example produced four measured pages. A separate synthetic maximum-style fixture using intercepted local API responses produced 117 pages at both 320 and 1440 px without measured overflow. All 25 long-entry endings were present. |
+| Quality and startup | Client ESLint and Vite production build passed. Server ESLint with recommended rules and Node globals and Node syntax checks passed on 31 JavaScript files. Production-mode Express started against Atlas. Loopback health returned 200 and anonymous resume and job lists returned 401. Temporary accounts and owned records were cleaned up. |
+| Read-only credential audit | Current server secrets did not match the scanned nonignored files, staged changes, production client bundle or reachable Git patches. Both local environment files remain ignored. The historical server environment file contains the previously rotated MongoDB password. It differs from the active password. No Git history was rewritten. |
+
+### Files
+
+New frontend files under `client/src/` are `pages/Editor.jsx`, `pages/Editor.css` and `components/editor/` with `A4Preview.jsx`, `A4Preview.css`, `Design.jsx`, `Sections.jsx`, `WritingAssistant.jsx`, `document.js` and `useDraft.js`. Updated `main.jsx`, `App.jsx`, `auth/AuthGate.jsx`, `components/dashboard/ResumeCard.jsx`, `pages/Dashboard.jsx`, `pages/Dashboard.css`, `pages/ResumeVersion.jsx`, `pages/Generator.css` and `services/api.js`.
+
+New server files are `middleware/editor.js`, `routes/editor.js`, `services/rewrite.js`, `test/editor.lifecycle.js`, `test/editor.test.js` and `test/rewrite.live.test.js`. Updated `middleware/validation.js`, `models/career.js`, `routes/resumes.js`, `services/resume.js`, `test/live.test.js` and `package.json`. Updated the README and this log.
+
+### Limits
+
+No new environment variables, dependencies, commits or pushes. Browser tests used temporary Chromium and axe tooling. They cover simulated viewport sizes and do not establish full accessibility, off-device or hosted HTTPS behavior. Unsaved edits and undo history live in memory. Keep the tab open until a save succeeds. Source checks cannot prove meaning. Exact browser pagination depends on installed fonts. No ATS guarantee, PDF generation, Verify AI or tracking features were added.

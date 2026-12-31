@@ -21,7 +21,7 @@
 .draft-form p, .draft-note { font-size: .9rem; }
 .draft-note { margin-top: 24px; }
 .gallery-label > span { overflow-wrap: anywhere; }
-.gallery-label small { display: block; color: var(--muted); font-size: .86rem; font-weight: 400; margin-top: 4px; }
+.resume-kind { display: block; padding: 0 20px 20px; color: var(--muted); font-size: .86rem; font-weight: 400; margin-top: -16px; }
 .preview-dialog p { margin-bottom: 16px; }
 @media (max-width: 680px) {
   .search { width: 100%; }
@@ -30,3 +30,18 @@
 }
 .dashboard-title p a, .draft-form a { color: var(--brand-deep); text-decoration: underline; }
 .empty-state p { margin-bottom: 20px; }
+.dashboard-actions, .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.version-card { padding: 24px; display: flex; flex-direction: column; overflow-wrap: anywhere; box-shadow: var(--shadow); }
+.version-card:hover { border-color: var(--brand); }
+.version-card span { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--brand-deep); }
+.version-card strong { margin: 32px 0 4px; font-size: 1.4rem; line-height: 1.2; }
+.version-card span:last-child { margin-top: auto; padding-top: 28px; color: var(--muted); }
+.version-card span:last-child svg { margin-left: auto; }
+@media (max-width: 440px) {
+  .dashboard-actions, .dashboard-actions .button { width: 100%; }
+  .filters button { padding-inline: 9px; }
+}
+.gallery-card .draft-edit { position: relative; z-index: 1; margin: 0 20px 20px; min-height: 36px; font-size: .9rem; }
+.edited-thumbnail { background: white; padding: 10%; min-height: 100%; font-size: .8rem; overflow-wrap: anywhere; }
+.edited-thumbnail p { font-size: .68rem; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.thumbnail--minimal { background: #eeeeef; }

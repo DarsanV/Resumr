@@ -1,0 +1,63 @@
+.a4-view { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #ecedf5; border-radius: 12px; overflow: hidden; }
+.a4-controls, .a4-controls button { display: flex; align-items: center; gap: 6px; }
+.a4-controls { padding: 8px 14px; background: white; border-bottom: 1px solid var(--line); font-size: .85rem; font-weight: 600; }
+.a4-controls span:first-child { margin-right: auto; color: var(--muted); }
+.a4-controls button { min-height: 36px; padding-inline: 8px; border-radius: 8px; }
+.a4-controls button:hover { background: var(--tint); }
+.a4-warning { background: #fff5e6; color: #82400c; font-size: .84rem; padding: 8px 14px; }
+.a4-viewport { padding: 20px; overflow: auto; min-height: 0; flex: 1; }
+.a4-viewport:focus-visible { outline-offset: -4px; }
+.page-frame { margin: 0 auto 20px; background: white; box-shadow: 0 2px 10px #17182f1c; overflow: clip; }
+.page-frame:last-child { margin-bottom: 0; }
+.sheet {
+  width: var(--sheet-width);
+  height: var(--sheet-height);
+  padding: var(--sheet-margin);
+  background: white;
+  transform-origin: top left;
+  color: #252937;
+  font: var(--sheet-size)/var(--sheet-line) var(--sheet-font), sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.sheet-ruler {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  height: auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+.sheet-block { padding-top: .45em; }
+.sheet-body { white-space: pre-wrap; }
+.sheet-label {
+  color: var(--sheet-accent);
+  font-size: var(--sheet-heading);
+  font-weight: 700;
+  line-height: 1.23;
+  padding: var(--sheet-space) 0 .3em;
+}
+.sheet-row { display: flex; justify-content: space-between; gap: 1em; align-items: baseline; }
+.sheet-row strong { font-size: 1.08em; }
+.sheet-row span { font-size: .95em; color: #474f63; }
+.sheet-detail { font-style: italic; }
+.sheet-personal strong { font-size: 2em; line-height: 1.2; letter-spacing: -.025em; }
+.sheet-personal .sheet-detail { color: var(--sheet-accent); font-size: 1.14em; font-style: normal; }
+.sheet-personal .sheet-body { font-size: .95em; padding-top: .3em; }
+.a4-modern .sheet-personal { padding-bottom: .75em; border-bottom: 3px solid var(--sheet-accent); }
+.a4-modern .sheet-label { letter-spacing: -.025em; }
+.a4-classic .sheet-personal { text-align: center; }
+.a4-classic .sheet-personal .sheet-row { justify-content: center; }
+.a4-classic .sheet-label { border-bottom: 1px solid currentColor; margin-bottom: .25em; font-variant: small-caps; letter-spacing: .04em; }
+.a4-classic .sheet-detail { font-style: italic; }
+.a4-minimal .sheet-block { padding-top: .2em; }
+.a4-minimal .sheet-label { text-transform: uppercase; font-weight: 600; letter-spacing: .095em; }
+.a4-minimal .sheet-personal strong { font-size: 1.65em; font-weight: 500; }
+.a4-minimal .sheet-row { justify-content: flex-start; gap: .65em; }
+.a4-minimal .sheet-detail { font-style: normal; color: #474f63; }
+.a4-studio .sheet-personal { padding: 1em; background: color-mix(in srgb, var(--sheet-accent) 8%, white); }
+@media (max-width: 520px) {
+  .a4-viewport { padding: 10px; }
+  .a4-controls { padding-inline: 8px; font-size: .8rem; gap: 2px; flex-wrap: wrap; }
+}

@@ -8,6 +8,9 @@ import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import AuthPage from './pages/AuthPage'
 import JobAnalyzer from './pages/JobAnalyzer'
+import Editor from './pages/Editor'
+import Generate from './pages/Generate'
+import ResumeVersion from './pages/ResumeVersion'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
 
@@ -37,8 +40,11 @@ export default function App() {
           <Route path="/register" element={<AuthPage key="register" register />} />
         </Route>
         <Route element={<AuthGate />}>
+          <Route path="/dashboard/editor/:id" element={<Editor />} />
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Dashboard />} />
+            <Route path="generate" element={<Generate />} />
+            <Route path="resumes/:id" element={<ResumeVersion />} />
             <Route path="jobs" element={<JobAnalyzer />} />
             <Route path="profile" element={<Profile />} />
           </Route>

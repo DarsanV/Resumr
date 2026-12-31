@@ -26,7 +26,7 @@ const sections = [
     fields: [['role', 'Job title'], ['company', 'Company'], dates, description] },
   { key: 'projects', title: 'Projects', item: 'project', icon: Folder,
     fields: [['name', 'Project name'], ['link', 'Project link', 'url', 500], description] },
-  { key: 'certifications', title: 'Certifications', item: 'certification', icon: Award,
+  { key: 'certifications', title: 'Certifications and achievements', item: 'certification', icon: Award,
     fields: [['name', 'Certification name'], ['issuer', 'Issuer'], dates] },
 ]
 
@@ -76,11 +76,16 @@ function ProfileForm({ saved, onSaved }) {
       setError('Enter up to 100 skills with 60 characters or fewer per skill.')
       return
     }
+    const achievements = [...new Set((profile.achievements ?? []).map(value => value.trim()).filter(Boolean))]
+    if (achievements.length > 30 || achievements.some(value => value.length > 400)) {
+      setError('Enter up to 30 achievements with 400 characters or fewer per line.')
+      return
+    }
     setBusy(true)
     setNotice('')
     setError('')
     try {
-      const { data } = await career.saveProfile({ ...profile, skills: list })
+      const { data } = await career.saveProfile({ ...profile, skills: list, achievements: achievements.length ? achievements : undefined })
       setProfile(data.profile)
       setSkills(data.profile.skills.join(', '))
       onSaved(data.profile)
@@ -135,11 +140,18 @@ function ProfileForm({ saved, onSaved }) {
             return (
               <section className="card" key={key}>
                 <h2><Icon />{title}</h2>
-                {entries.length === 0 && <p>No entries yet.</p>}
+                {key === 'certifications' && (
+                  <label className="fields achievements">Achievements (one per line)
+                    <textarea rows={3} value={(profile.achievements ?? []).join('\n')}
+                      placeholder="e.g. Received the team service award"
+                      onChange={event => update('achievements', event.target.value.split('\n'))} />
+                  </label>
+                )}
+                {entries.length === 0 && <p>{key === 'certifications' ? 'No certifications yet.' : 'No entries yet.'}</p>}
                 {entries.map((entry, index) => (
                   <div className="profile-entry" key={index}>
                     <div>
-                      <h3>{title} {index + 1}</h3>
+                      <h3>{key === 'certifications' ? 'Certification' : title} {index + 1}</h3>
                       <button type="button" className="icon-button danger" aria-label={`Remove ${item} ${index + 1}`}
                         onClick={() => update(key, entries.filter((_, i) => i !== index))}><Trash2 size={18} /></button>
                     </div>

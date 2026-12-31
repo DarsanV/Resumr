@@ -1,6 +1,6 @@
 const router = require("express").Router();
 const { isObjectIdOrHexString } = require("mongoose");
-const { rateLimit } = require("express-rate-limit");
+const limitPerAccount = require("../middleware/limitPerAccount");
 const JobAnalysis = require("../models/JobAnalysis");
 const { Profile } = require("../models/career");
 const validate = require("../middleware/validation");
@@ -10,13 +10,6 @@ const { matchProfile } = require("../services/match");
 const ServiceError = require("../services/ServiceError");
 
 // Mounted behind readSession and requireUser in the career router.
-function limitPerAccount(limit) {
-  return rateLimit({
-    windowMs: 60000, limit, keyGenerator: req => req.user.id,
-    standardHeaders: "draft-8", legacyHeaders: false,
-    message: { success: false, message: "Too many requests. Wait a minute, then try again." },
-  });
-}
 const aiLimit = limitPerAccount(5);
 const missing = () => new ServiceError(404, "Job analysis not found.");
 

@@ -14,10 +14,10 @@ export default function TemplateGallery() {
     <div className="gallery">
       {templates.map(template => (
         <Card className="gallery-card" key={template.id}>
+          <div className={`thumbnail thumbnail--${template.id}`} aria-hidden="true">
+            <ResumePaper template={template.id} />
+          </div>
           <button aria-label={`Preview ${template.name} template`} onClick={() => setPreview(template)}>
-            <div className={`thumbnail thumbnail--${template.id}`} aria-hidden="true">
-              <ResumePaper template={template.id} />
-            </div>
             <span className="gallery-label">{template.name}<Maximize2 size={18} /></span>
           </button>
         </Card>

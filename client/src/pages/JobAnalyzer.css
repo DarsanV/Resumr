@@ -48,7 +48,7 @@
 .job-actions .danger { padding: 10px; font-size: .92rem; font-weight: 600; }
 .job-history { padding: 22px; }
 .job-history h2 { font-size: 1.1rem; margin-bottom: 18px; }
-.job-history svg, .job-panel a, .job-panel summary { color: var(--brand-deep); }
+.job-history svg, .job-panel a:not(.button), .job-panel summary { color: var(--brand-deep); }
 .job-history ul, .job-tags { list-style: none; padding: 0; margin: 0; }
 .job-history ul { max-height: 65vh; overflow-y: auto; margin-inline: -10px; padding: 6px; }
 .job-history li + li { margin-top: 5px; }
@@ -60,7 +60,7 @@
 .job-history b { color: var(--brand-deep); white-space: nowrap; }
 .job-report { display: grid; min-width: 0; gap: 18px; }
 .job-report .job-actions, .jobs dialog .job-actions { margin-top: 18px; }
-.job-panel a { text-decoration: underline; }
+.job-panel a:not(.button) { text-decoration: underline; }
 .job-panel details { margin-top: 14px; }
 .job-panel summary { cursor: pointer; padding-block: 5px; font-weight: 600; font-size: .92rem; }
 .job-description { white-space: pre-wrap; }

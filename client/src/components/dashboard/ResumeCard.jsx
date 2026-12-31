@@ -3,28 +3,40 @@ import { useState } from 'react'
 import Card from '../common/Card'
 import Dialog from '../common/Dialog'
 import ResumePaper from '../resume/ResumePaper'
-import { templates } from '../../data/resumes'
+import Button from '../common/Button'
+import A4Preview from '../editor/A4Preview'
+import { templates, blocksFor } from '../editor/document'
 
 export default function ResumeCard({ resume }) {
   const [open, setOpen] = useState(false)
-  const template = templates.find(item => item.id === resume.template)
+  const template = resume.template
+  const blocks = resume.layout && blocksFor(resume.layout.sections)
   const kind = resume.name ? 'Sample' : 'Draft'
 
   return (
     <Card className="gallery-card">
+      <div className={`thumbnail thumbnail--${template}`} aria-hidden="true">
+        {blocks ? <div className="edited-thumbnail" style={{ color: resume.layout.design.accent }}>
+          {blocks.slice(0, 5).map((block, i) => <div key={i}>
+            <strong>{block.label || block.name}</strong><p>{block.body || block.detail || block.name}</p>
+          </div>)}
+        </div> : <ResumePaper resume={resume} />}
+      </div>
       <button aria-label={`Preview ${resume.title} ${kind.toLowerCase()}`} onClick={() => setOpen(true)}>
-        <div className={`thumbnail thumbnail--${template.id}`} aria-hidden="true">
-          <ResumePaper resume={resume} />
-        </div>
         <span className="gallery-label">
-          <span>{resume.title}<small>{template.name} · {kind}</small></span>
+          <span>{resume.title}</span>
           <Eye size={20} />
         </span>
       </button>
+      <small className="resume-kind">{templates[template]} · {kind}</small>
+      {!resume.name && <Button className="draft-edit" variant="outline" to={'/dashboard/editor/' + resume.id}>Edit draft</Button>}
       {open && (
-        <Dialog className="preview-dialog" title={resume.title} onClose={() => setOpen(false)}>
-          <p>{resume.name ? 'Sample resume' : 'Draft preview · Editing is coming soon'}</p>
-          <ResumePaper resume={resume} />
+        <Dialog className={blocks ? 'fullscreen-paper' : 'preview-dialog'} title={resume.title} onClose={() => setOpen(false)}>
+          {blocks ? <A4Preview document={resume} /> : <>
+            <p>{resume.name ? 'Sample resume' : 'Draft preview'}</p>
+            <ResumePaper resume={resume} />
+          </>}
+          {!resume.name && <Button to={'/dashboard/editor/' + resume.id}>Edit draft</Button>}
         </Dialog>
       )}
     </Card>
