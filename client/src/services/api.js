@@ -26,6 +26,11 @@ export function errorMessage(error) {
 export function careerApi(accountId) {
   const headers = { 'X-Resumr-Account': accountId }
   return {
+    verifications: signal => api.get('/api/verifications', { headers, signal }),
+    verification: (id, signal) => api.get('/api/verifications/' + id, { headers, signal }),
+    verificationStatus: (id, signal) => api.get('/api/verifications/' + id + '/status', { headers, signal }),
+    verify: (fields, parentId) => api.post('/api/verifications' + (parentId ? '/' + parentId + '/reverify' : ''), fields, { headers }),
+    deleteVerification: id => api.delete('/api/verifications/' + id, { headers }),
     listAnalyses: signal => api.get('/api/job-analyses', { headers, signal }),
     getAnalysis: id => api.get('/api/job-analyses/' + id, { headers }),
     importJob: url => api.post('/api/job-analyses/extract', { url }, { headers }),
@@ -44,6 +49,17 @@ export function careerApi(accountId) {
     saveVersion: (id, revision, requestId) => api.post('/api/resumes/' + id + '/versions',
       { revision, requestId, confirmed: true }, { headers }),
     rewrite: (id, passage) => api.post('/api/resumes/' + id + '/rewrite', passage, { headers, timeout: 35000 }),
+    async exportPdf(id, options, onDownloadProgress) {
+      try {
+        return await api.post('/api/resumes/' + id + '/pdf', options,
+          { headers, timeout: 35000, responseType: 'blob', onDownloadProgress })
+      } catch (error) {
+        if (error.response?.data instanceof Blob && error.response.data.type.includes('application/json')) {
+          error.response.data = JSON.parse(await error.response.data.text())
+        }
+        throw error
+      }
+    },
     getResume: (id, signal) => api.get('/api/resumes/' + id, { headers, signal }),
     generate: (fields, id) => api.post(id ? '/api/resumes/' + id + '/regenerate' : '/api/resumes/generate',
       fields, { headers, timeout: 35000 }),

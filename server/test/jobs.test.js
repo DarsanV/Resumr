@@ -21,6 +21,9 @@ test("JSON-LD, visible HTML, ignored scripts and challenge fallback", () => {
   const page = "<head><title> Job Application for Engineer at Example </title></head>";
   assert.equal(parseJob(page + html + "<title>Icon</title>").company, "Example");
   assert.equal(parseJob('<title>Job Application for Engineer</title><img alt="Example Logo">' + html).company, "Example");
+  const board = '<meta property="og:url" content="https://job-boards.greenhouse.io/example/jobs/123">';
+  assert.equal(parseJob(board + '<nav><img alt="Example Logo"></nav>' + html).company, "Example");
+  assert.equal(parseJob(board + '<img alt="Example Logo"><img alt="Other Logo">' + html).company, "");
   assert.ok(!parseJob(html).description.includes("hidden()"));
   assert.throws(() => parseJob("<main>Access denied " + description + "</main>"), { status: 422 });
 });

@@ -1,6 +1,6 @@
 import { RotateCcw } from 'lucide-react'
 import Button from '../common/Button'
-import { colors, defaults } from './document'
+import { colors, defaults, fonts } from './document'
 
 const ranges = [
   ['size', 'Font size', 9, 14, 1, ' pt'],
@@ -16,7 +16,7 @@ export default function Design({ template, design, change }) {
       <h2>Typography and layout</h2>
       <label>Font family
         <select aria-label="Font family" value={design.font} onChange={event => change({ ...design, font: event.target.value })}>
-          {['Arial', 'Georgia', 'Times New Roman', 'Verdana'].map(font => <option key={font}>{font}</option>)}
+          {Object.entries(fonts).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
         </select>
       </label>
       <fieldset>

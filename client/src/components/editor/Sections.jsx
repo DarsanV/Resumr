@@ -38,7 +38,7 @@ function Entry({ resume, section, entry, update }) {
     <div className="fields entry-fields">
       {definitions[kind][1].map(([key, label, maxLength = 160, type = 'text']) => {
         const props = {
-          'aria-label': label, value: entry[key], maxLength,
+          'aria-label': label, value: entry[key] ?? '', maxLength,
           onChange: event => {
             const next = { ...entry, [key]: event.target.value }
             if (key === 'description') delete next.proof

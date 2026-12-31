@@ -23,6 +23,7 @@ main:focus { outline: none; }
   background: white;
   z-index: 10;
 }
+.skip-link:not(:focus) { clip-path: inset(50%); }
 .skip-link:focus { top: 12px; }
 .wrap { width: min(var(--wrap), 100% - 2 * var(--gutter)); margin-inline: auto; }
 .button, .icon-button {

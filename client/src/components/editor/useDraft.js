@@ -11,7 +11,7 @@ function history(state, { type, next }) {
   return { past: [...past.slice(-59), current], current: next, future: [] }
 }
 
-export default function useDraft(resume, busy) {
+export default function useDraft(resume, busy, exporting) {
   const { career } = useAuth()
   const [stack, dispatch] = useReducer(history, resume, source => ({
     past: [], current: initialDocument(source), future: [],
@@ -43,6 +43,7 @@ export default function useDraft(resume, busy) {
       const { data } = await pending
       revision.current = data.revision
       setSaved({ model: current, updatedAt: data.updatedAt })
+      return true
     } catch (err) {
       setFailure({ message: errorMessage(err), conflict: err.response?.status === 409 })
     } finally {
@@ -52,10 +53,10 @@ export default function useDraft(resume, busy) {
   }, [career, current, failure?.conflict, resume.id])
 
   useEffect(() => {
-    if (!dirty || saving || failure) return
+    if (exporting || !dirty || saving || failure) return
     const timer = setTimeout(save, 900)
     return () => clearTimeout(timer)
-  }, [dirty, saving, failure, save])
+  }, [dirty, saving, failure, save, exporting])
 
   useEffect(() => {
     function warn(event) {

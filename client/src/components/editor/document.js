@@ -16,6 +16,7 @@ export const definitions = {
   personal: ['Personal details', [
     ['fullName', 'Full name'], ['headline', 'Professional headline'], ['email', 'Email', 254, 'email'],
     ['phone', 'Phone', 40], ['location', 'Location'], ['website', 'Website', 500, 'url'],
+    ['linkedin', 'LinkedIn', 500, 'url'], ['github', 'GitHub', 500, 'url'],
   ]],
   summary: ['Professional summary', [['description', 'Summary', 6000, 'textarea']]],
   skills: ['Technical skills', [['name', 'Skill', 100]]],
@@ -54,7 +55,7 @@ export function initialDocument({ title, template, layout, content, snapshot }) 
 
 export function origin(resume, kind, entry) {
   const matches = (profile, keys) => rows(profile, kind).some(value => keys.every(key =>
-    entry[key] === (typeof value === 'string' ? value : value?.[key] ?? '')))
+    (entry[key] ?? '') === (typeof value === 'string' ? value : value?.[key] ?? '')))
   const keys = definitions[kind][1].map(([key]) => key)
   if (entry.proof) {
     const fields = keys.filter(key => key !== 'description')
@@ -83,7 +84,7 @@ export function blocksFor(sections) {
     return visible.map(entry => {
       if (kind === 'personal') return {
         personal: true, name: entry.fullName, detail: entry.headline,
-        body: join([entry.email, entry.phone, entry.location, entry.website]),
+        body: join([entry.email, entry.phone, entry.location, entry.website, entry.linkedin, entry.github]),
       }
       if (kind === 'achievements') return { body: entry.name.trim() ? '• ' + entry.name : '' }
       return {
@@ -94,4 +95,21 @@ export function blocksFor(sections) {
     }).filter(block => join([block.name, block.detail, block.dates, block.body]))
       .map((block, index) => ({ ...block, label: !index && !block.personal ? label : '' }))
   })
+}
+
+// Keep existing layout keys stable across the move to bundled typefaces.
+export const fonts = { Arial: 'Noto Sans', Georgia: 'Noto Serif', Verdana: 'Open Sans', 'Times New Roman': 'Source Serif 4' }
+export const sheetWidth = 210 * 96 / 25.4
+export const pageLimit = 20
+
+export function sheetData({ template, layout }) {
+  const { design, sections } = layout
+  return { template, design, family: fonts[design.font], width: sheetWidth, blocks: blocksFor(sections) }
+}
+
+export function pdfName(value) {
+  const stem = value.normalize('NFKC').trim().replace(/\.pdf$/i, '')
+    .replace(/[^\p{L}\p{N}\p{M}-]+/gu, '_').slice(0, 80).replace(/[\uD800-\uDBFF]$/, '').replace(/^_+|_+$/g, '')
+  const reserved = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(stem)
+  return (reserved ? '_' : '') + (stem || 'Resume') + '.pdf'
 }

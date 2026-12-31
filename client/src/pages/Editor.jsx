@@ -7,6 +7,7 @@ import useResource from '../services/useResource'
 import Button from '../components/common/Button'
 import Dialog from '../components/common/Dialog'
 import LoadState from '../components/common/LoadState'
+import ExportPdf from '../components/editor/ExportPdf'
 import A4Preview from '../components/editor/A4Preview'
 import Design from '../components/editor/Design'
 import Sections from '../components/editor/Sections'
@@ -36,7 +37,8 @@ function Workspace({ resume }) {
   const { career } = useAuth()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
-  const draft = useDraft(resume, busy)
+  const [exporting, setExporting] = useState(false)
+  const draft = useDraft(resume, busy, exporting)
   const { model, change, dirty, saving, failure, blocker, undo, redo } = draft
   const { layout, template, title } = model
   const [designing, setDesigning] = useState(false)
@@ -99,6 +101,7 @@ function Workspace({ resume }) {
           <button className="icon-button" aria-label="Redo" title="Redo" disabled={!redo} onClick={redo}><Redo2 /></button>
           <button className="icon-button" aria-label="Full-screen preview" title="Full-screen preview" onClick={() => open('preview')}><Expand /></button>
           <Button variant="outline" disabled={saving || !!failure?.conflict} onClick={draft.save}><Save size={16} />Save</Button>
+          <ExportPdf id={resume.id} draft={draft} onOpenChange={setExporting} />
           <Button disabled={!canVersion} onClick={() => open('version')}><FilePlus2 size={16} />Save version</Button>
         </div>
       </header>

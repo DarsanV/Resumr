@@ -1,4 +1,4 @@
-import { Sparkles, FileSearch, FileText, House, LayoutGrid, UserRound } from 'lucide-react'
+import { ShieldCheck, Sparkles, FileSearch, FileText, House, LayoutGrid, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import ApiStatus from '../common/ApiStatus'
 import Brand from './Brand'
@@ -7,13 +7,14 @@ export default function Sidebar({ templates, onNavigate }) {
   const { pathname } = useLocation()
   const profile = pathname === '/dashboard/profile'
   const generate = pathname === '/dashboard/generate'
+  const verify = pathname === '/dashboard/verify'
   const jobs = pathname === '/dashboard/jobs'
 
   return (
     <div className="side-content">
       <Brand />
       <nav aria-label="Dashboard" onClick={onNavigate}>
-        <Link to="/dashboard" aria-current={!profile && !jobs && !generate && !templates ? 'page' : undefined}>
+        <Link to="/dashboard" aria-current={!profile && !verify && !jobs && !generate && !templates ? 'page' : undefined}>
           <FileText size={19} />My resumes
         </Link>
         <Link to="/dashboard/generate" aria-current={generate ? 'page' : undefined}>
@@ -25,7 +26,10 @@ export default function Sidebar({ templates, onNavigate }) {
         <Link to="/dashboard/jobs" aria-current={jobs ? 'page' : undefined}>
           <FileSearch size={19} />Job analyzer
         </Link>
-        <Link to="/dashboard?view=templates" aria-current={!profile && !jobs && !generate && templates ? 'page' : undefined}>
+        <Link to="/dashboard/verify" aria-current={verify ? 'page' : undefined}>
+          <ShieldCheck size={19} />Verify AI
+        </Link>
+        <Link to="/dashboard?view=templates" aria-current={!profile && !verify && !jobs && !generate && templates ? 'page' : undefined}>
           <LayoutGrid size={19} />Templates
         </Link>
         <Link to="/"><House size={19} />Back to home</Link>

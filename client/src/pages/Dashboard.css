@@ -31,8 +31,10 @@
 .dashboard-title p a, .draft-form a { color: var(--brand-deep); text-decoration: underline; }
 .empty-state p { margin-bottom: 20px; }
 .dashboard-actions, .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.version-card { padding: 24px; display: flex; flex-direction: column; overflow-wrap: anywhere; box-shadow: var(--shadow); }
-.version-card:hover { border-color: var(--brand); }
+.version-item { display: flex; flex-direction: column; box-shadow: var(--shadow); }
+.version-item .pdf-action { margin: 0 24px 22px; }
+.version-card { flex: 1; padding: 24px; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.version-item:hover { border-color: var(--brand); }
 .version-card span { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--brand-deep); }
 .version-card strong { margin: 32px 0 4px; font-size: 1.4rem; line-height: 1.2; }
 .version-card span:last-child { margin-top: auto; padding-top: 28px; color: var(--muted); }
@@ -41,7 +43,8 @@
   .dashboard-actions, .dashboard-actions .button { width: 100%; }
   .filters button { padding-inline: 9px; }
 }
-.gallery-card .draft-edit { position: relative; z-index: 1; margin: 0 20px 20px; min-height: 36px; font-size: .9rem; }
+.gallery-card .draft-edit { position: relative; z-index: 1; margin: 0 16px 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.gallery-card .draft-edit .button { padding-inline: 12px; flex: auto; min-height: 36px; font-size: .9rem; }
 .edited-thumbnail { background: white; padding: 10%; min-height: 100%; font-size: .8rem; overflow-wrap: anywhere; }
 .edited-thumbnail p { font-size: .68rem; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .thumbnail--minimal { background: #eeeeef; }

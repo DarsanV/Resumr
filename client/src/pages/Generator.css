@@ -1,6 +1,6 @@
 .generator { max-width: 1100px; margin: auto; overflow-wrap: anywhere; }
 .generator > a:first-of-type { display: inline-block; margin-bottom: 16px; }
-.generator a:not(.button), .generation-review summary, .generator summary { color: var(--brand-deep); font-weight: 600; }
+.generator a:not(.button, .sheet a), .generation-review summary, .generator summary { color: var(--brand-deep); font-weight: 600; }
 .generator p a { text-decoration: underline; }
 .generator-grid {
   display: grid;

@@ -1,0 +1,13 @@
+.pdf-dialog { width: min(1120px, 96%); max-height: 95dvh; }
+.pdf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 29%); gap: 24px; }
+.pdf-grid .a4-view { height: 75dvh; min-height: 340px; }
+.pdf-options { align-content: start; gap: 16px; overflow-wrap: anywhere; }
+.pdf-options h3 { font-size: 1.15rem; margin-bottom: 4px; }
+.pdf-options p, .pdf-choice p { font-size: .92rem; }
+.pdf-options .pdf-check { display: flex; align-items: flex-start; gap: 10px; }
+.pdf-options .pdf-check input { margin-top: 2px; width: 18px; height: 18px; flex: none; accent-color: var(--brand); }
+@media (max-width: 740px) {
+  .pdf-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pdf-grid .a4-view { height: 50dvh; }
+  .pdf-dialog .dialog-body { padding: 12px; }
+}

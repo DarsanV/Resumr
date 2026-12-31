@@ -10,7 +10,7 @@ const dates = text(80);
 const fields = {
   personal: {
     fullName: short, headline: short, email: z.union([z.literal(""), z.email().max(254)]),
-    phone: text(40), location: short, website: link,
+    phone: text(40), location: short, website: link, linkedin: link.optional(), github: link.optional(),
   },
   summary: { description, proof },
   skills: { name: text(100) },
@@ -63,6 +63,7 @@ const rewrite = z.strictObject({
 const invalid = "Check the title, email, web links, field lengths and layout settings. Links need http:// or https://.";
 
 module.exports = {
+  edits,
   save: validate(save, invalid), duplicate: validate(duplicate, invalid),
   version: validate(version, "Confirm you reviewed the facts before saving a version."),
   rewrite: validate(rewrite, "Select a summary or description of up to 6,000 characters and a writing action."),

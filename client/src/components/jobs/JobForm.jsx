@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, ClipboardPenLine, Link2, ScanText } from 'lucide-react'
 import Button from '../common/Button'
 import { useAuth } from '../../auth/useAuth'
@@ -15,6 +15,14 @@ export default function JobForm({ initial, busy, setBusy, onSave, onCancel }) {
   const [error, setError] = useState('')
   const [importError, setImportError] = useState('')
   const titleRef = useRef(null)
+  const focusAfterImport = useRef(false)
+
+  useLayoutEffect(() => {
+    if (!byUrl && !busy && focusAfterImport.current) {
+      titleRef.current?.focus()
+      focusAfterImport.current = false
+    }
+  }, [byUrl, busy])
 
   async function extract(event) {
     event.preventDefault()
@@ -31,9 +39,9 @@ export default function JobForm({ initial, busy, setBusy, onSave, onCancel }) {
     } catch (err) {
       setImportError(errorMessage(err))
     } finally {
+      focusAfterImport.current = true
       setByUrl(false)
       setBusy('')
-      requestAnimationFrame(() => titleRef.current?.focus())
     }
   }
 

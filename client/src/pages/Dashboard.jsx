@@ -9,6 +9,7 @@ import Button from '../components/common/Button'
 import EmptyState from '../components/common/EmptyState'
 import NewDraft from '../components/dashboard/NewDraft'
 import ResumeCard from '../components/dashboard/ResumeCard'
+import ExportPdf from '../components/editor/ExportPdf'
 import TemplateGallery from '../components/resume/TemplateGallery'
 import './Dashboard.css'
 
@@ -83,12 +84,15 @@ export default function Dashboard() {
       {visible.length > 0 ? (
         <section className="gallery" aria-label="Recent resumes">
           {visible.map(resume => resume.seriesId ? (
-            <Link key={resume.id} to={'/dashboard/resumes/' + resume.id} className="card version-card">
-              <span><FileText size={18} />Version {resume.version} · {resume.status === 'review' ? 'Needs review' : 'Reviewed'}</span>
-              <strong>{resume.title}</strong>
-              <p>{resume.targetRole || 'Edited resume'}</p>
-              <span>{resume.analysisId ? 'Job-specific' : 'General'} · {new Date(resume.createdAt).toLocaleDateString()}<ChevronRight size={18} /></span>
-            </Link>
+            <div key={resume.id} className="card version-item">
+              <Link to={'/dashboard/resumes/' + resume.id} className="version-card">
+                <span><FileText size={18} />Version {resume.version} · {resume.status === 'review' ? 'Needs review' : 'Reviewed'}</span>
+                <strong>{resume.title}</strong>
+                <p>{resume.targetRole || 'Edited resume'}</p>
+                <span>{resume.analysisId ? 'Job-specific' : 'General'} · {new Date(resume.createdAt).toLocaleDateString()}<ChevronRight size={18} /></span>
+              </Link>
+              <ExportPdf id={resume.id} />
+            </div>
           ) : <ResumeCard key={resume.id} resume={resume} />)}
         </section>
       ) : query.trim() ? (

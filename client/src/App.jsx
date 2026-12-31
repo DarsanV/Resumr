@@ -7,6 +7,7 @@ import DashboardLayout from './layouts/DashboardLayout'
 import Landing from './pages/Landing'
 import Dashboard from './pages/Dashboard'
 import AuthPage from './pages/AuthPage'
+import Verify from './pages/Verify'
 import JobAnalyzer from './pages/JobAnalyzer'
 import Editor from './pages/Editor'
 import Generate from './pages/Generate'
@@ -45,6 +46,7 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="generate" element={<Generate />} />
             <Route path="resumes/:id" element={<ResumeVersion />} />
+            <Route path="verify" element={<Verify />} />
             <Route path="jobs" element={<JobAnalyzer />} />
             <Route path="profile" element={<Profile />} />
           </Route>

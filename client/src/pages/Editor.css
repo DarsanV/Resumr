@@ -119,3 +119,7 @@
 @media (max-height: 500px) {
   .editor { min-height: 620px; }
 }
+@media (max-width: 380px) {
+  .editor-bar .button { padding-inline: 5px; font-size: .8rem; }
+  .editor-bar .icon-button { min-width: 32px; }
+}

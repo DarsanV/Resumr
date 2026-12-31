@@ -4,6 +4,7 @@ import Card from '../common/Card'
 import Dialog from '../common/Dialog'
 import ResumePaper from '../resume/ResumePaper'
 import Button from '../common/Button'
+import ExportPdf from '../editor/ExportPdf'
 import A4Preview from '../editor/A4Preview'
 import { templates, blocksFor } from '../editor/document'
 
@@ -29,7 +30,10 @@ export default function ResumeCard({ resume }) {
         </span>
       </button>
       <small className="resume-kind">{templates[template]} · {kind}</small>
-      {!resume.name && <Button className="draft-edit" variant="outline" to={'/dashboard/editor/' + resume.id}>Edit draft</Button>}
+      {!resume.name && <div className="draft-edit">
+        <Button variant="outline" to={'/dashboard/editor/' + resume.id}>Edit draft</Button>
+        <ExportPdf id={resume.id} />
+      </div>}
       {open && (
         <Dialog className={blocks ? 'fullscreen-paper' : 'preview-dialog'} title={resume.title} onClose={() => setOpen(false)}>
           {blocks ? <A4Preview document={resume} /> : <>

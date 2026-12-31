@@ -49,6 +49,8 @@ module.exports = async function editorLifecycle(request, cookie, other, draft, g
   const version = (await request("POST", path + "/versions", 201, cookie, freeze)).resume;
   assert.equal(version.seriesId, generated.seriesId);
   assert.equal(version.status, "edited");
+  await request("POST", "/resumes/" + version.id + "/pdf", 200, cookie,
+    { revision: version.revision, filename: "Test_Resume.pdf" });
   assert.equal((await request("POST", path + "/versions", 200, cookie, freeze)).resume.id, version.id);
   await request("PUT", "/resumes/" + version.id + "/editor", 409, cookie, edit);
   const copy = (await request("POST", path + "/duplicate", 201, cookie, { mode: "duplicate", revision: 1 })).resume;

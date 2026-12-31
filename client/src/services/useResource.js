@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { errorMessage } from './api'
 
 export default function useResource(load, key) {
@@ -22,11 +22,11 @@ export default function useResource(load, key) {
     return () => controller.abort()
   }, [load, key, attempt])
 
-  function retry() {
+  const retry = useCallback(() => {
     setLoading(true)
     setError('')
     setAttempt(value => value + 1)
-  }
+  }, [])
 
   return { data, setData, loading, error, retry }
 }

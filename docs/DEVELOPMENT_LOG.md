@@ -218,3 +218,97 @@ New server files are `middleware/editor.js`, `routes/editor.js`, `services/rewri
 ### Limits
 
 No new environment variables, dependencies, commits or pushes. Browser tests used temporary Chromium and axe tooling. They cover simulated viewport sizes and do not establish full accessibility, off-device or hosted HTTPS behavior. Unsaved edits and undo history live in memory. Keep the tab open until a save succeeds. Source checks cannot prove meaning. Exact browser pagination depends on installed fonts. No ATS guarantee, PDF generation, Verify AI or tracking features were added.
+
+## Day 7 — Saved resume PDF export — 2026-12-31
+
+### Day 1–6 re-audit
+
+Inspected the code, manifests, README and log. Repeated the baseline checks from a separate export of Day 6 commit `e3a20cd` using the installed dependencies. All 14 local test groups, client and server ESLint, Vite production build and the live Express and Atlas lifecycle passed. Kept useful Day 7 work and reran the browser flows against the working tree.
+
+- Verified health and database connectivity, navigation, offline handling, keyboard interaction, registration, sessions, profile CRUD, drafts, search, URL extraction, analysis, matching and history. A repeat run twice lost keyboard focus after rejecting a restricted URL. The animation frame could run before React mounted the title input. Moved focus to a layout effect after the field is enabled. Restricted fallback, keyboard focus and live public job import then passed.
+- Checked general and targeted generation, unsupported facts, review, retries, immutable source snapshots, regeneration, rename and deletion. Editor checks covered all sections, visibility and order, design, zoom, autosave, undo and redo, manual save, AI rewrite and tailoring, save recovery, two-tab conflicts and version independence.
+- Ran the three opt-in Gemini checks with fictional inputs for job extraction, targeted resume generation and rewriting. All passed. Browser and Atlas lifecycle tests substituted AI responses. PDF generation has no AI dependency.
+
+### Implementation and decisions
+
+Neither app previously depended on a browser package. Added server dependency `playwright@1.66.1` for Chromium's native text PDF output, isolated contexts and compatibility with the existing browser test tooling. The editor, saved version and export previews and the offline print page share the document mapper, DOM construction, typography and measured pagination. Separate print CSS removes preview framing and allows for physical page rounding. Long entries split across pages. A link crossing a page boundary keeps its full destination on both pieces.
+
+Bundled static WOFF2 files from Fontsource Noto Sans, Noto Serif and Open Sans 6.0.2 and Source Serif 4 6.0.3 with SIL Open Font Licenses. Preserved saved font keys and updated their displayed names. Static faces replaced an initial variable-font trial that produced Type 3 glyphs in Chromium. Rendering waits for the fonts and rejects platform substitution. Older drafts may reflow.
+
+The shared dialog reads the saved revision, shows a final preview and review state, suggests an editable filename and provides generating, downloading, success and error feedback. Autosave pauses while the user chooses between saving changes and using the previous revision. Drafts require explicit confirmation. Generated versions require the existing factual review. Edited versions carry the review completed when saving them.
+
+The authenticated POST route accepts a strict revision, filename and optional confirmation. It scopes both reads to the owner, checks revision before and after rendering, validates saved layout and returns a no-store attachment. It never saves the PDF. Each job uses a new sandboxed Chromium process over a private pipe with a minimal environment. The print document accepts only trusted CSS and bundled data fonts. Plain DOM text, protocol filtering, CSP, offline mode, blocked service workers and request interception restrict active content and network access. Cleanup runs after success, failure and timeout.
+
+### Verification
+
+| Area | Result |
+| --- | --- |
+| Automated checks | 14 local regression groups and 17 PDF tests passed. Twelve fixtures covered short, normal and long resumes for all four templates. The matrix produced 20 pages in total, one, one and three per template. |
+| Extraction and typography | Strict pypdf parsing and pdfplumber geometry checks passed. Verified A4 dimensions, margins, nonblank pages, embedded fonts with Unicode mappings, all visible text in logical order after whitespace and case normalization, independent section markers, heading placement, hidden sections and entries, contact text, bullets, accents, Greek and Cyrillic, long descriptions and URI annotations. A separate 4,400-character path retained its destination across pages. |
+| Visual review | Compared real editor captures with Poppler rasterizations of the four downloaded PDFs at 96 dpi. All were 794 × 1123 pixels. The outer dark-text bounds differed by at most two pixels. Inspected the rendered pages for spacing, wrapping, color, missing content and editor chrome. |
+| Live API | Atlas development and production-cookie lifecycles passed. Downloaded draft, edited, general and job-specific versions. Checked CSRF, missing sessions, cross-account access, rejected render parameters, stale revisions, fact review, safe filenames, MIME and attachment headers, rate limiting and unchanged saved records. |
+| Browser and accessibility | Checked the two unsaved-revision choices, different extracted names in the two downloads, simulated 503 retry, review gating, custom filenames, dashboard and version actions, keyboard activation and Escape. Checked widths of 320, 375, 390, 540, 768, 850, 851, 1024, 1101, 1280 and 1440 px. Axe reported zero WCAG 2.0/2.1 A and AA violations in the tested dialog states at 320 and 1440. The 117-page synthetic preview retained all 25 entry endings without measured overflow at 320 and 1440. Export rejects documents above 20 pages. |
+| Isolation and recovery | Verified inert markup, blocked external requests, invalid protocols, unsupported glyphs, empty and oversized input, duplicate and global concurrency guards, simulated errors and deadlines, real browser disconnection on timeout and successful relaunch. |
+| Build and startup | Client ESLint, Vite production build, server ESLint with Node globals and recommended rules, and syntax checks passed. Production-mode Express started against Atlas. Loopback health returned 200 and anonymous protected requests returned 401. Disposable accounts and their owned test data were removed. |
+
+### Read-only credential audit
+
+No active configured credential matched the nonignored files, staged diff, built frontend or reachable Git patches scanned. Both local environment files are ignored. **Historical MongoDB issue** — one historical server environment file still contains an old password. It differs from the active value. The audit did not attempt to use that password or verify revocation. No history changes, commits or pushes.
+
+### Files
+
+- Added `client/src/components/editor/{ExportPdf.jsx,ExportPdf.css,sheet.js,fonts.css,fonts/}` and `client/public/font-licenses/`. Updated editor components `A4Preview.jsx`, `A4Preview.css`, `Design.jsx`, `Sections.jsx`, `document.js` and `useDraft.js`.
+- Updated `client/src/components/dashboard/ResumeCard.jsx`, `components/jobs/JobForm.jsx`, `pages/{Dashboard.jsx,Dashboard.css,Editor.jsx,Editor.css,Generator.css,ResumeVersion.jsx}` and `services/api.js` under `client/src/`.
+- Added `server/routes/pdf.js`, `server/services/{pdf.js,print.css}` and `server/test/{pdf.test.js,check_pdf.py}`. Updated `server/middleware/editor.js`, `server/routes/resumes.js`, `server/test/{editor.lifecycle.js,live.test.js}`, the server manifest and lockfile, README and this log.
+
+### Deployment and limits
+
+See the README for installation, font mapping, API and AWS packaging. Install the pinned Chromium shell, preserve the shared client source paths in the API image and run with sandbox support. No new application configuration is required. Limits apply per process. Shared concurrency and rate controls are needed for multiple replicas. Tests used local Chromium and loopback production settings. Hosted HTTPS, AWS, other browser engines, physical devices and employer ATS products were outside verification. Supported scripts are limited to bundled glyphs. No ATS compatibility guarantee, Verify AI or application tracking.
+
+## Day 8 — Verify AI — 2026-12-31
+
+### Regression audit
+
+The starting workspace contained uncommitted Day 7 work on top of `e3a20cd`. Preserved that work. Reviewed the client, API, auth, data models, existing AI adapters, URL importer, PDF path, dependency manifests, README and prior development log.
+
+The first PDF pass exposed an inconsistent color-emoji fallback check. Chromium accepted a character outside the bundled coverage. Added an explicit visible-text guard for emoji presentation before printing. All 17 PDF tests then passed, including the four-template, 12-document A4 matrix, embedded fonts, extractable text, hyperlinks, long entries, blocked external requests, browser cleanup and timeout recovery.
+
+A later live posting import returned an empty employer once. The same page subsequently returned a full title and employer logo. Added a conservative fallback that captures a unique application-board logo before stripping page navigation. Added tests for a navigation logo and conflicting logos. The live employer, description, restricted URL and keyboard fallback checks passed on rerun.
+
+### Day 8 implementation
+
+- Added **Verify AI** in the dashboard sidebar and an optional **Verify company** link on saved job reports. The workflow accepts a name, website, job URL, manual job description or owned analysis. Additional legal name, location, role, recruiter domain and public URLs help refine a check. There is no verification dependency in generation, editing or PDF export.
+- Reports separate company identity and posting credibility. They display dated sources, supplied versus retrieved evidence, warning signs, unanswered questions, domain observations and next steps. The UI supports progress, retry, partial results, keyboard access, expandable evidence, saved history, revised inputs, independent re-verification and confirmed deletion.
+- Added an owner-scoped CompanyVerification model and authenticated start, status, history, detail, re-verification and delete endpoints. New reports preserve their original inputs and source snapshots. Request IDs support safe retries. Unique indexes prevent simultaneous jobs per account. Stale running records become failed after 90 seconds on a subsequent read or start. Workers are in-process, so a restart can interrupt pending work.
+- Extracted the Day 4 pinned HTTP(S) transport for both features. Each hop validates scheme, port, credentials and all DNS answers, pins the selected public IP and preserves hostname and TLS checks. Added IPv6 exclusions, response type checks, rejection of unexpected compression, per-source and collection deadlines and a shared request budget. External HTML is parsed as data. React displays plain text and safe, identified external links.
+- Searches use Wikidata and GLEIF. The collector reads submitted and directory-listed sites, career links, public postings, selected public references including UK Companies House, news, regulator and professional links, and IANA-discovered RDAP services. Only concise selected fields and evidence are retained. Successful parsed directory and RDAP results expire after ten minutes, the IANA bootstrap after 24 hours. The process cache holds at most 200 entries and re-verification bypasses reads. Website bodies and user postings are excluded from the cache.
+- Added `tldts@7.6.10` for domain boundaries including shared hosting and multi-part suffixes. Existing Gemini and compatible chat settings are reused. Google documents [Search grounding support for the configured model](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) with [tier-dependent billing](https://ai.google.dev/gemini-api/docs/pricing). No paid search integration or new credentials were enabled. Optional backend flags `VERIFY_SEARCH=off` and `VERIFY_AI=off` disable public directory searches and AI summaries independently.
+- The provider receives structured findings, source IDs, limitations and suggested actions. It selects a concise summary, gaps and recommended steps. The server requires known findings and their exact source sets, rejects added claims and invalid indices, and keeps the deterministic report when the response fails. No master profile, resume or full external page is sent to the provider. Each eligible check uses one call with at most one gateway retry. Provider quota and normal billing apply.
+- Starts and repeats share per-account limits of four attempts per minute and twelve per 24-hour window. Six workers per API process, up to 22 external requests per report including redirects, 18 seconds for retrieval and the existing 25-second AI deadline bound work. Shared counters would be necessary across replicas.
+
+### Outcome rules and scope
+
+Verified identity requires a unique directory match, active legal record linked through the same LEI, matching organization wording and a directory-linked HTTPS page. An exact verified posting additionally requires matching employer and role, a direct careers link to that posting and no flagged conflict. Limited Evidence covers partial corroboration or ambiguity. Potential Risk requires a concrete conflict or warning with external evidence. Unable to Verify covers insufficient evidence. Submitted text can trigger warnings even when the result remains inconclusive. Age, privacy, HTTPS and absence of a role cannot independently trigger a risk result. An employer’s existence cannot authenticate a specific offer.
+
+Coverage is limited by available public data, name variants, source restrictions, the bounded search and supported providers. Broad web search, paywall access and interactive login are excluded. Wording checks use English patterns and may miss context or raise false positives. Public text and citations still require human review. No probability score, definitive fraud allegation or safety guarantee is produced.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Automated | 22 local groups and 17 PDF tests passed. Fictional fixtures exercised exact and ambiguous organizations, independent sites, blocked and unrelated pages, new and established domains, unavailable dates, careers matching, impersonation, fees, pressure, sensitive requests, manual fallback, public reference categories, injected instructions, invented claims, invalid citations, DNS rebinding and deadlines. |
+| Live public sources | Retrieved actual directory, company, job posting, legal entity, government registry, careers, professional-profile and domain data across separate checks. A site returned a block page. Updated detection to reject it and preserved other evidence. News and regulatory page handling used fixtures. |
+| Live Gemini | Fictional job extraction, targeted resume generation and rewriting passed. The opt-in Microsoft directory and RDAP check returned a validated Gemini summary. A separate browser run saved eight retrieved sources and a validated AI summary for a Mozilla lookup using a test job input. The resulting limited and inconclusive outcomes were retained. No real organization was used for suspicious-job fixtures. |
+| Live Atlas and API | Both account lifecycle suites passed in development and production-cookie modes. Tested ownership, CSRF, saved-analysis access, history independence, zero-evidence fallback, duplicate and rate limits, status, deletion and cleanup. The combined test initially hit the IP quota. Split the integration tests into independent server processes and retained the real limits. The lifecycle tests disable verification search and mock other AI traffic. |
+| Browser | Tested landing and dashboard navigation, authentication, profile and draft persistence, analyzer, generation, review, editor and tailoring. Verify AI checks covered 320, 375, 390, 540, 768, 850, 851, 1024, 1101, 1280 and 1440 px, keyboard submission, errors, progress, manual warnings, inert HTML, partial results, saved analysis selection, re-verification, history reload, deletion, safe links and refinement. Axe reported zero violations for the tested form and result states at 320 and 1440 and for the delete dialog. This is simulated Chromium coverage. |
+| Build and startup | Client ESLint and production build, backend recommended ESLint and syntax checks passed. Production Express started against Atlas. Loopback health returned 200 and anonymous protected lists returned 401. No hosted deployment was performed. |
+
+### Files
+
+New client files under `client/src/` are `pages/Verify.jsx`, `pages/Verify.css`, `components/verify/VerificationForm.jsx` and `components/verify/VerificationReport.jsx`. Updated `App.jsx`, `components/layout/Sidebar.jsx`, `components/jobs/JobReport.jsx`, `services/api.js`, `services/useResource.js` and `styles/global.css`.
+
+New server files under `server/` are `models/CompanyVerification.js`, `routes/verifications.js`, `services/publicWeb.js`, `services/verification/{input,sources,assessment,index}.js`, `test/liveApp.js`, `test/verification.test.js`, `test/verification.atlas.test.js` and `test/verification.live.test.js`. Updated `server.js`, `routes/career.js`, `services/jobImport.js`, `services/pdf.js`, `test/jobs.test.js`, `test/live.test.js`, `.env.example`, manifest and lockfile. Updated README and this log.
+
+### Read-only credential audit
+
+No configured current secret matched the scanned nonignored files, frontend production bundle, staged changes or reachable Git patches. Local environment files remain ignored. The historical MongoDB credential in a previous server environment file differs from the active value. Its revocation was not tested. No credentials or Git history were changed. No commits, pushes, application tracking or deployment work.

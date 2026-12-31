@@ -1,0 +1,11 @@
+@page { size: A4; margin: 0; }
+body { margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.page-frame, .page-frame > .sheet {
+  /* Allow for print-engine rounding inside the reserved bottom margin. */
+  height: 296.5mm;
+  transform: none;
+  margin: 0;
+  overflow: visible;
+  box-shadow: none;
+}
+.page-frame:not(:last-child) { break-after: page; }

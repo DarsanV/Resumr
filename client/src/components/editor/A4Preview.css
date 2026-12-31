@@ -16,7 +16,9 @@
   background: white;
   transform-origin: top left;
   color: #252937;
-  font: var(--sheet-size)/var(--sheet-line) var(--sheet-font), sans-serif;
+  font: var(--sheet-size)/var(--sheet-line) var(--sheet-font), "Resume Noto Sans", "Resume latin-ext", "Resume greek", "Resume cyrillic", "Resume devanagari", sans-serif;
+  font-variant-ligatures: none;
+  letter-spacing: normal;
   text-align: left;
   overflow-wrap: anywhere;
   user-select: text;
@@ -61,3 +63,12 @@
   .a4-viewport { padding: 10px; }
   .a4-controls { padding-inline: 8px; font-size: .8rem; gap: 2px; flex-wrap: wrap; }
 }
+.page-frame {
+  width: calc(var(--sheet-width) * var(--zoom, 1));
+  height: calc(var(--sheet-height) * var(--zoom, 1));
+}
+.page-frame > .sheet { transform: scale(var(--zoom, 1)); }
+.sheet, .sheet * { box-sizing: border-box; }
+.sheet a { color: inherit; text-decoration: none; font-weight: inherit; }
+.sheet a:hover { text-decoration: underline; }
+.sheet-row > * { min-width: 0; }

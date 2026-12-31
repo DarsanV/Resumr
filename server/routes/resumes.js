@@ -60,6 +60,7 @@ router.get("/:id", async (req, res) => {
 });
 
 require("./editor")(router, serialize, missing);
+require("./pdf")(router, missing);
 
 function checkRevision(record, expected) {
   if (expected && record?.updatedAt.toISOString() !== expected) {

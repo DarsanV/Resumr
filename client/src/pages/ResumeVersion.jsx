@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Check, History, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
@@ -7,6 +7,8 @@ import useResource from '../services/useResource'
 import Button from '../components/common/Button'
 import Dialog from '../components/common/Dialog'
 import LoadState from '../components/common/LoadState'
+import ExportPdf from '../components/editor/ExportPdf'
+import { initialDocument } from '../components/editor/document'
 import A4Preview from '../components/editor/A4Preview'
 import ResumePaper from '../components/resume/ResumePaper'
 import './Generator.css'
@@ -27,6 +29,7 @@ function Version({ id }) {
   const [notice, setNotice] = useState(state?.created ? 'Version saved. Check the wording before you use it.' : '')
   const [error, setError] = useState('')
   const resume = resource.data
+  const model = useMemo(() => resume && initialDocument(resume), [resume])
 
   function open(action) {
     setError('')
@@ -85,6 +88,7 @@ function Version({ id }) {
       <div className="generation-actions">
         {status === 'review' ? <Button onClick={() => open('review')}><Check size={18} />Review facts</Button>
           : <span className="ready"><Check size={18} />Reviewed</span>}
+        <ExportPdf id={id} onReview={() => open('review')} />
         <Button disabled={busy} onClick={() => copy('working')}>Edit a copy</Button>
         <Button disabled={busy} variant="outline" onClick={() => copy('duplicate')}>Duplicate</Button>
         {targetRole && <Button variant="outline" to={'/dashboard/generate?from=' + id}><RefreshCw size={16} />Regenerate</Button>}
@@ -96,7 +100,7 @@ function Version({ id }) {
       {status === 'review' && <p className="review-warning">Needs review · AI can change the meaning of a claim. Compare the wording with your original entries.</p>}
       <div className="generator-grid">
         <section aria-label="Read-only resume preview" className="generated-paper">
-          {resume.layout ? <A4Preview document={resume} /> : <ResumePaper resume={resume} />}
+          <A4Preview document={model} />
         </section>
         <div className="version-side">
           <VersionHistory key={resume.updatedAt} seriesId={seriesId} id={id} />
