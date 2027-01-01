@@ -263,7 +263,7 @@ No active configured credential matched the nonignored files, staged diff, built
 
 ### Deployment and limits
 
-See the README for installation, font mapping, API and AWS packaging. Install the pinned Chromium shell, preserve the shared client source paths in the API image and run with sandbox support. No new application configuration is required. Limits apply per process. Shared concurrency and rate controls are needed for multiple replicas. Tests used local Chromium and loopback production settings. Hosted HTTPS, AWS, other browser engines, physical devices and employer ATS products were outside verification. Supported scripts are limited to bundled glyphs. No ATS compatibility guarantee, Verify AI or application tracking.
+See the README for installation, font mapping, API and container packaging. Install the pinned Chromium shell, preserve the shared client source paths in the API image and run with sandbox support. No new application configuration is required. Limits apply per process. Shared concurrency and rate controls are needed for multiple replicas. Tests used local Chromium and loopback production settings. Hosted HTTPS, AWS, other browser engines, physical devices and employer ATS products were outside verification. Supported scripts are limited to bundled glyphs. No ATS compatibility guarantee, Verify AI or application tracking.
 
 ## Day 8 — Verify AI — 2026-12-31
 
@@ -312,3 +312,118 @@ New server files under `server/` are `models/CompanyVerification.js`, `routes/ve
 ### Read-only credential audit
 
 No configured current secret matched the scanned nonignored files, frontend production bundle, staged changes or reachable Git patches. Local environment files remain ignored. The historical MongoDB credential in a previous server environment file differs from the active value. Its revocation was not tested. No credentials or Git history were changed. No commits, pushes, application tracking or deployment work.
+
+## Day 9 — Application tracking and career dashboard — 2027-01-01
+
+### Regression audit
+
+Started from a clean working tree. Reviewed the README, development log, React routes, account and CSRF handling, models, existing workflow services and tests. Ran the baseline before implementation and repeated the checks after integration.
+
+| Area | Observed result |
+| --- | --- |
+| Days 1–3 | Atlas ping, API health, public navigation, offline fallback, mobile menus, keyboard focus, sign-up, login, logout, profile and persistent draft lifecycle passed. The live browser account flow ran at 320, 390, 768 and 1440 px. |
+| Day 4 | Live public Canonical import and restricted-address fallback passed. Simulated AI covered grounded requirements, errors, matching, saved history, replacement and deletion. |
+| Days 5–6 | Mocked generation and rewrite tests passed, including unsupported claims, regeneration, profile independence, attribution, review, version creation, autosave, recovery, simultaneous edits, layout controls and measured four-page preview. |
+| Day 7 | All 17 PDF checks passed with real Chromium and Python inspection. The 12 template and length combinations covered Modern, Classic, Minimal and Studio, embedded fonts, A4 geometry, extractable text and links. Unsafe content, size limits, worker cleanup, timeout recovery and authenticated Atlas downloads also passed. |
+| Day 8 | Offline fixtures passed classification, source isolation, citation rejection and retrieval safeguards. The public Microsoft lookup returned directory, legal entity and registration evidence with RDAP and LEI data. Search and AI were disabled for the Verify AI browser lifecycle with temporary accounts. Partial reports, independent re-checks, reopening and deletion passed. |
+| AI scope | Gemini remained mocked or disabled as requested. The four potentially billable provider tests were omitted. No claim of live Gemini verification for this run. |
+
+The post-integration browser repeat reached the existing IP quota during the fourth account viewport. Spacing the groups resolved it without a limit change. The earlier sign-in redirect allowlist omitted Verify AI. Added it and both application routes. The initial Vite build warned about entry size. Deferred the tracker pages, Verify AI and editor, bringing the production entry to 480.11 kB. Initial browser test assumptions about macOS select keys, off-screen drag targets and the outcome for a prefilled job title were corrected. A supplied title requests job evaluation. With no evidence the result was Unable to Verify.
+
+### Implementation and data decisions
+
+- Added Applications, board and list views, server filtering, search, sorting, pagination, per-account view preference, creation and editing dialogs, archiving, restore and confirmed permanent deletion. Stage controls work by drag or native select. The board retains the last confirmed position on failure.
+- The dedicated detail page combines job, salary, recruiter and private fields, links, multiple interviews, assessments, follow-up dates, task reminders and the activity timeline. Timed entries retain the chosen zone and UTC instant. In-app reminders persist across sessions. No external notifications, automated submissions or recruiter contact.
+- A saved analysis can create a prefilled opportunity. The analyzer and Verify AI accept selected job fields from the tracker. Linking remains explicit. Generation, review, the editor and export remain independent of status. Earlier links retain minimal dated summaries and separate company and job outcomes. Each reviewed resume link freezes the printable content and styling. Source deletion leaves the snapshot available for PDF export and copy editing.
+- Application stores owner, request UUID, job fields, current stage, distinct recorded stages, first submission timestamp, revision, timestamps, links and archive flag. Each embedded collection is capped at 100 to keep application reads bounded. ApplicationActivity stores one append-only row per recorded change. ApplicationResume holds each frozen printable layout outside the timeline. Deleting an opportunity removes its dependent rows in the same transaction.
+- Compound indexes include unique owner and request ID, owner and archive with update time, status, application date, deadline, company and title, interview times or reminder times. Activity indexes cover unique owner, application and revision plus owner and event time. Frozen copies are indexed by owner and application.
+- Authenticated routes under `/api/applications` cover CRUD, `/:id/status`, `/:id/archive`, `/:id/links`, interviews, reminders, paginated activity, snapshot reads, copies and PDF exports, plus `/dashboard`. The [README](../README.md#application-api) specifies methods, query fields, limits and payloads. Strict validation, literal search, owner checks on both sides of links, transactions, expected revisions, existing session and origin checks, no-store responses, HTTP(S) link restrictions and shared PDF limits protect the workflows. List and activity projections exclude recruiter contact details and personal notes.
+- The [metric definitions](../README.md#dashboard-metrics) are also available in the dashboard. Stored status events update a bounded set of milestones in the same transaction. Rates count unique recorded submissions with response, interview or offer milestones. A recorded rejection counts as a response. Accepted counts as an offer. Going back keeps prior milestones. No submission means no rate. Archives retain historical counts and leave active agendas. Weekly and monthly charts count timeline entries in UTC. HTML text and CSS bars avoid adding a chart dependency.
+
+### Verification results
+
+| Command or check | Final result |
+| --- | --- |
+| Server `npm test` | 26 passed, including 22 prior groups and four tracker groups for daylight saving, fractional offsets, milestone uniqueness, optional fields, invalid URLs, times and collection limits |
+| Server `npm run test:pdf` | 17 passed |
+| Server `npm run test:live` | Two Atlas lifecycle tests passed in development and both passed again with production cookies |
+| Server `npm run test:tracker` | Seven reported passes including the parent and six subtests. Live Atlas covered zero state, CRUD, retries and duplicates, CSRF, ownership and foreign link rejection, concurrent writers, projections, deleted sources, relinking, PDF and editable copies, filters, pagination, schedules, reminders across logout, archive, history and fixture analytics. Three submitted among six tracked produced 67% response, 33% interview and 33% offer conversion. |
+| Server `npm run test:browser` | One Chromium workflow passed with local Vite, Express and Atlas. Tested keyboard stage selection, injected HTTP 503 and retained card position, successful drag and persistence, list preference, search, inert markup, analyzer prefill, generation navigation, Verify AI attachment and independent re-check, snapshot PDF download, editor copy, reminders, archive, restore and deletion. |
+| Layout and accessibility | Nine tracker states at 320, 375, 390, 540, 768, 850, 851, 1024, 1101, 1280 and 1440 px passed document and dialog overflow checks. All 18 tracker axe scans at 320 and 1440 had zero WCAG 2.0 and 2.1 A/AA violations. The earlier public, analyzer, generator, editor and Verify AI browser checks also reported zero violations in their tested states. |
+| Build and server | Both ESLint runs passed. All 54 backend JavaScript files passed syntax checks. Vite production build passed. Production Express started against Atlas locally. Health returned 200. Anonymous resume, analysis, verification, application and analytics requests returned 401. |
+
+Temporary accounts used random emails and teardown targeted their owned data. API tests also checked collection cleanup. No new runtime package, paid service or environment secret. The backend needs a transaction-capable database with the dashboard aggregation operators, plus the shared tracker module. Server lint reuses client ESLint. Browser checks used local axe-core via `AXE_PATH`. PDF tests used temporary Python tooling. The sidebar retains a direct resume-only view.
+
+### Files
+
+- Added under `client/src/` are `components/applications/{Forms.jsx,Links.jsx,Shared.jsx,useNow.js}`, `components/dashboard/Overview.jsx`, `data/tracker.js` and `pages/{Applications.jsx,Applications.css,ApplicationDetail.jsx}`.
+- Updated under `client/src/` are `App.jsx`, `auth/AuthGate.jsx`, `components/editor/ExportPdf.jsx`, `components/jobs/{JobForm.jsx,JobReport.jsx}`, `components/layout/Sidebar.jsx`, `pages/{Dashboard.jsx,JobAnalyzer.jsx,ResumeVersion.jsx,Verify.jsx}` and `services/api.js`.
+- Added under `server/` are `eslint.config.js`, `models/Application.js`, `middleware/applications.js`, `routes/applications.js`, `services/{applications.js,dashboard.js}` and `test/{applications.test.js,applications.atlas.test.js,applications.browser.test.js}`.
+- Updated `server/{package.json,server.js,routes/career.js,routes/pdf.js,test/liveApp.js}`, `README.md` and this log.
+
+### Limits and read-only credential audit
+
+Automated checks used simulated Chromium viewports and selected states. Physical devices, other engines, manual assistive-technology testing, hosted HTTPS and deployment were outside this run. Board counts reflect the displayed page. The dashboard shows six rows per agenda. A deleted source report leaves its linked summary. PDFs are rendered from frozen layout data on demand. Reminder delivery while closed is not guaranteed.
+
+No configured current secret matched the scanned nonignored files, staged changes, production frontend or reachable Git patches. Both local environment files are ignored. **The historical MongoDB credential remains in Git history. Revocation has not been independently confirmed.** Its password differs from the current one. The audit did not attempt to use it. No history rewrite, credential rotation, commit, push or Day 10 deployment.
+
+## Day 10 — Production preparation — 2027-01-01
+
+**Production preparation incomplete.** Local checks passed after repairs. The old Atlas credential is still in reachable Git history. Its revocation remains unconfirmed. No commits, remote changes, credential changes, network access changes, cloud services or public deployments were made. Existing Day 9 changes remain in the working tree.
+
+### Exposed credential
+
+| Reachable commit | Finding |
+| --- | --- |
+| `5acdca3b719164c2da6f29f10704ebab47590661` | Introduced the environment files including the MongoDB password in `server/.env` |
+| `714a6659a055a95738b59f01f544bf2d9468b819` | Retained the file |
+| `306beb1bcf2ba668a5544de1dfaa8e2f9b69a39f` | Retained the file |
+| `e29d7ae9103b6213e0029c5c89dc920748e13c71` | Removed the files. The deletion diff still contains the value. |
+
+A redacted local scan covered 177 tracked and nonignored files, 56 built frontend files, staged changes, all nine reachable commits and 1,999 unique file objects. No matches for configured secrets in those locations. The old password matched one historical blob and no current files or bundle. Three other historical pattern hits were upstream dotenv documentation and Mongoose comments matching installed dependency examples. Both local environment files are ignored and absent from the index. This scan cannot cover external clones or caches.
+
+The current password differs. No old login was attempted. Get independent proof of revocation from the Atlas project owner or authorize remediation. Follow the [release checklist](../README.md#release-checklist) for least-privilege access, separate history approval, isolated cleanup, rescanning, GitHub coordination and explicit release approval. Do not publish before resolution.
+
+### Deployment decisions and fixes
+
+- Netlify uses `client`, `npm ci && npm run build:netlify` and relative publish directory `dist`. The generated API rules precede the SPA fallback. Production code always calls its own origin. Session and health requests allow 75 seconds, reject HTML startup pages and show retry guidance. Lazy routes reduced entry JavaScript from 480.11 to 409.41 kB (132.87 kB gzip). The plain production build contains no test proxy.
+- Netlify Dev ran offline on loopback HTTPS with a synthetic local upstream. Deep links, refresh, Strict Secure HttpOnly cookies, Origin, CSRF and account headers, a missing-header 403 and an 8 MiB synthetic binary with PDF headers and verified bytes passed. Simulated AI latency of 25 and 27.5 seconds passed locally. [Netlify's hosted 26-second deadline](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/) excludes reliable cold starts and long synchronous operations. These were transport fixtures, separate from actual PDF and Gemini tests.
+- The preferred full-journey trial is one same-origin Render Docker service serving the matching Vite bundle and Express API. Use repository root, `./Dockerfile`, `node server.js`, and health path `/api/ready`. The [dashboard settings and environment matrix](../README.md#3-configure-render-and-atlas-after-approval) cover both modes. The [free service](https://render.com/docs/free) can sleep. Estimated incremental hosting is $0 within free quotas. Existing Atlas and Gemini billing depend on the account.
+- Express binds the platform port on all interfaces, validates the production origin, trusts one immediate Render hop, sets security headers and refuses foreign origins. One MongoDB readiness probe is shared for three seconds. Shutdown stops intake, waits up to 23 seconds for HTTP and pending verification work, closes browsers and disconnects MongoDB with a 29-second hard stop. Client errors and logs omit internal failures.
+- MongoDB uses a ten-connection pool with a five-second queue budget. Resume lists project only the necessary preview data in MongoDB using existing owner and date indexes. Tracker indexes and pagination remain intact. Per process, two AI calls, two verification jobs and one PDF can run concurrently. Public directory cache entries are capped at 32 KiB each and 200 total. Existing evidence, redirect, AI and export deadlines remain.
+- Security review covered revocable cookies, CSRF, CORS, literal and typed query inputs, owner-scoped resources, stale tabs, text-only rendering, safe links, public DNS and redirect validation, structured AI output, source evidence, throttling and private response caching. Script CSP is same-origin. Inline styles remain necessary for the editor. The browser renderer receives no application credentials. IP attribution and process-local throttles still require host checks.
+- The backend audit initially reported 8 high and 3 moderate package findings. Replaced the two Cheerio consumers with bounded HTML parsing via `htmlparser2`, `css-select` and `domutils`, and updated nodemon. Added depth and element guards before selection, including embedded job descriptions. Verified imports and evidence sources after migration. No forced audit downgrade. Both final npm audits reported zero known vulnerabilities. This does not certify operating system packages or rule out undisclosed issues.
+
+### Local and live verification
+
+| Scope | Result |
+| --- | --- |
+| Toolchain | Both clean installs, both ESLint runs, plain and Netlify production builds, offline tests (27/27) and Docker builds passed. Render YAML validated against the official JSON schema. Netlify TOML and manual workflow YAML parsed. The workflow was not run on GitHub. |
+| Auth, profile, resume and verification | `test:live` passed 2/2 with development cookies and 2/2 again with production cookies. Real Atlas used temporary accounts, provider mocks and targeted teardown. Tested CSRF, isolation, profile persistence, jobs, immutable versions, conflicts, PDF downloads and verification history. |
+| Applications and analytics | `test:tracker` reported 7 passes including six Atlas subtests and their parent. Covered idempotency, competing writes, linked snapshots, pagination, schedules, time zones, reminders, archive, history and conversion counts. |
+| Provider and public data | Exactly two approved single Gemini requests passed, one fictional job extraction with profile matching and one Microsoft Verify AI summary with source validation. Public posting import, directory, RDAP and legal entity checks also succeeded. Live resume and rewrite commands were excluded under the two-call limit. Generation, regeneration and writing assistance used mocks. |
+| Local browser journeys | Chromium passed landing, offline, keyboard, registration, login, profile, draft, URL import and manual fallback, analysis, general and tailored generation, review, editor, templates, pagination, autosave, failed save recovery, tab conflicts, duplicates, independent versions, verification and tracker flows. |
+| Responsive and accessibility | The tracker workflow passed nine states at 320, 375, 390, 540, 768, 850, 851, 1024, 1101, 1280 and 1440 px. All 18 tracker axe checks at 320 and 1440 returned zero WCAG 2.0/2.1 A/AA violations. Other sampled public, analyzer, generation, editor and verification screens also returned no violations. These are automated checks at simulated widths. |
+| Production authentication | `test:production` passed 4/4 including the parent. Chromium registered, Firefox and WebKit logged in. All three tested the compiled app over loopback HTTPS, protected deep links, preflight, cookie flags, refresh, missing CSRF header, cross-account refusal, stale account, logout and revoked token replay. The local certificate was self-signed. |
+| Production process | Local production startup against Atlas with simulated Render settings returned 200 on both probes, 401 for anonymous protected lists and dashboard, SPA fallback for client routes and correct API and missing asset exclusions. SIGTERM exited cleanly with status zero. |
+
+### Container measurements
+
+Both macOS and Linux passed all 17 PDF tests. Modern, Classic, Minimal and Studio short, normal and long fixtures retained selectable text, embedded fonts, hyperlinks, A4 geometry, margins and pagination. Linux initially measured a hanging space outside the Classic margin tolerance. Fractional glyph positioning in the shared stylesheet fixed this without changing expected page counts or test tolerances. Worker guards, malicious text, blocked network access, renderer timeout, cleanup and oversize rejection passed.
+
+The temporary ARM64 Linux VM used Docker, Node 24, locked Playwright 1.66.1, Chromium headless shell revision 1260, UID 1000, no network or swap, 512 MiB memory and 0.1 CPU. The default Docker policies and Playwright seccomp alone denied sandbox startup. An isolated AppArmor profile allowing user namespace creation while maintaining Docker restrictions and denying IP networking, together with [Playwright seccomp](https://github.com/microsoft/playwright/blob/v1.66.1/utils/docker/seccomp_profile.json), allowed sandboxed rendering. No privilege elevation inside the container. The test VM was removed after checks.
+
+| Final Linux run | Elapsed | Cgroup CPU | Peak memory | OOM kills |
+| --- | ---: | ---: | ---: | ---: |
+| 17 tests including Python inspection | 97.29 s | 9.64 s | 177.1 MiB | 0 |
+| Runtime image, short fixture | 2.02 s | 1.19 s | 166.7 MiB | 0 |
+| Runtime image, 20 pages | 5.10 s | 1.40 s | 190.3 MiB | 0 |
+
+Runtime elapsed times measure the export call. CPU and memory cover the container including Express module startup, without Atlas traffic. The full suite was throttled in 975 of 976 CPU periods. Serial exports fit the test cap. Mixed traffic, different host policies and cold starts remain unmeasured. Keep the 20-page and 8 MiB limits. A free Render instance cannot be certified for reliable use from these measurements. If sandbox startup fails there, select an approved managed Linux container host supporting confined user namespaces and seccomp. Keep sandboxing enabled.
+
+### Files and outstanding work
+
+- Added `.dockerignore`, `Dockerfile`, `render.yaml`, `netlify.toml`, `.github/workflows/verify.yml`, `client/scripts/netlify.mjs`, `server/services/html.js` and `server/test/production.browser.test.js`.
+- Updated `.gitignore` to exclude local Netlify state, `client/{.env.example,package.json}` and `client/src/{App.jsx,auth/AuthGate.jsx,auth/AuthProvider.jsx,components/editor/A4Preview.css,pages/Dashboard.jsx,services/api.js}`.
+- Updated `server/{.env.example,app.js,server.js,config/db.js,package.json,package-lock.json}`, `server/routes/{resumes.js,verifications.js}`, `server/services/{ai.js,jobImport.js,pdf.js,verification/sources.js}`, `server/test/{jobs.test.js,live.test.js,liveApp.js,pdf.test.js}`, README and this log. Day 9 files are listed separately above.
+- No hosted URL was tested. After incident resolution and separate approvals, configure restricted Atlas access, verify the sandbox, then repeat the [hosted acceptance and rollback checklist](../README.md#hosted-acceptance-and-recovery) with new authorization for provider usage. Physical devices, shipping Safari, manual assistive technology and sustained hosted load remain unverified.

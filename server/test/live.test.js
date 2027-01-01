@@ -98,6 +98,9 @@ test("Express and MongoDB account lifecycle", { skip: !process.env.RESUMR_LIVE_T
   await request("PUT", "/profile", 200, cookie, profile);
   const { resume } = await request("POST", "/resumes", 201, cookie, draft);
   assert.deepEqual(resume.snapshot, profile);
+  const library = (await request("GET", "/resumes", 200, cookie)).resumes;
+  assert.deepEqual(library.find(item => item.id === resume.id).snapshot, profile);
+  assert.ok(library.every(item => !("owner" in item) && !("requestId" in item)));
   const posting = {
     title: "Developer", company: "Example", location: "Remote",
     description: "Use JavaScript and HTML to build sites. React is preferred. Work closely with the design team.",

@@ -18,8 +18,8 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => {
     const controller = new AbortController()
-    api.get('/api/auth/me', { signal: controller.signal })
-      .then(({ data }) => setUser(data.user))
+    api.get('/api/auth/me', { signal: controller.signal, timeout: 75000 })
+      .then(({ data }) => { if (!controller.signal.aborted) setUser(data.user) })
       .catch(err => {
         if (!controller.signal.aborted) setError(errorMessage(err))
       })

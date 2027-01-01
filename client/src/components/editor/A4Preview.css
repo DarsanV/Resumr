@@ -32,7 +32,8 @@
   pointer-events: none;
 }
 .sheet-block { padding-top: .45em; }
-.sheet-body { white-space: pre-wrap; }
+/* Preserve fractional glyph advances across Linux print and the live preview. */
+.sheet-body { white-space: pre-wrap; text-rendering: geometricPrecision; }
 .sheet-label {
   color: var(--sheet-accent);
   font-size: var(--sheet-heading);

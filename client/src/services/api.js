@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
+  baseURL: import.meta.env.PROD ? '' : import.meta.env.VITE_API_URL,
   timeout: 12000,
   withCredentials: true,
   headers: {
@@ -11,8 +11,17 @@ export const api = axios.create({
   },
 })
 
+// A cold service can return an HTML loading page with HTTP 200.
+api.interceptors.response.use(response => {
+  const type = response.headers['content-type'] || ''
+  if (type.includes('application/json') || (response.config.responseType === 'blob' && type.includes('application/pdf'))) {
+    return response
+  }
+  throw Object.assign(new Error('Unexpected API response'), { code: 'BACKEND_STARTING' })
+})
+
 export async function getHealth(signal) {
-  const { data } = await api.get('/api/health', { signal })
+  const { data } = await api.get('/api/health', { signal, timeout: 75000 })
   if (!data?.success || typeof data.message !== 'string') {
     throw new Error('Unexpected health response')
   }
@@ -20,12 +29,26 @@ export async function getHealth(signal) {
 }
 
 export function errorMessage(error) {
-  return error.response?.data?.message || 'Could not reach Resumr. Check your connection and try again.'
+  if (error.response?.data?.message) return error.response.data.message
+  if (['ECONNABORTED', 'BACKEND_STARTING'].includes(error.code) || [502, 503, 504].includes(error.response?.status)) {
+    return 'Resumr may be starting up. Wait a minute and check your saved records before retrying.'
+  }
+  return 'Could not reach Resumr. Check your connection and try again.'
 }
 
 export function careerApi(accountId) {
   const headers = { 'X-Resumr-Account': accountId }
   return {
+    dashboard: signal => api.get('/api/applications/dashboard', { headers, signal }),
+    applications: (params, signal) => api.get('/api/applications', { headers, params, signal }),
+    application: (id, signal) => api.get('/api/applications/' + id, { headers, signal }),
+    activity: (id, page, signal) => api.get('/api/applications/' + id + '/activity', { headers, params: { page }, signal }),
+    track: fields => api.post('/api/applications', fields, { headers }),
+    change: ({ _id, revision }, path, data, method = 'put') => api.request({
+      url: '/api/applications/' + _id + path, headers, method, data: { ...data, revision },
+    }),
+    snapshot: (path, signal) => api.get('/api/applications/' + path, { headers, signal }),
+    copySnapshot: path => api.post('/api/applications/' + path + '/copy', {}, { headers }),
     verifications: signal => api.get('/api/verifications', { headers, signal }),
     verification: (id, signal) => api.get('/api/verifications/' + id, { headers, signal }),
     verificationStatus: (id, signal) => api.get('/api/verifications/' + id + '/status', { headers, signal }),
@@ -49,9 +72,9 @@ export function careerApi(accountId) {
     saveVersion: (id, revision, requestId) => api.post('/api/resumes/' + id + '/versions',
       { revision, requestId, confirmed: true }, { headers }),
     rewrite: (id, passage) => api.post('/api/resumes/' + id + '/rewrite', passage, { headers, timeout: 35000 }),
-    async exportPdf(id, options, onDownloadProgress) {
+    async exportPdf(id, options, onDownloadProgress, snapshot) {
       try {
-        return await api.post('/api/resumes/' + id + '/pdf', options,
+        return await api.post((snapshot ? '/api/applications/' + snapshot : '/api/resumes/' + id) + '/pdf', options,
           { headers, timeout: 35000, responseType: 'blob', onDownloadProgress })
       } catch (error) {
         if (error.response?.data instanceof Blob && error.response.data.type.includes('application/json')) {

@@ -1,3 +1,4 @@
+import { LinkAction } from '../components/applications/Links'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Check, History, Pencil, RefreshCw, Trash2 } from 'lucide-react'
@@ -88,6 +89,7 @@ function Version({ id }) {
       <div className="generation-actions">
         {status === 'review' ? <Button onClick={() => open('review')}><Check size={18} />Review facts</Button>
           : <span className="ready"><Check size={18} />Reviewed</span>}
+        {status !== 'review' && <LinkAction resource="resume" id={id} />}
         <ExportPdf id={id} onReview={() => open('review')} />
         <Button disabled={busy} onClick={() => copy('working')}>Edit a copy</Button>
         <Button disabled={busy} variant="outline" onClick={() => copy('duplicate')}>Duplicate</Button>
@@ -124,7 +126,7 @@ function Version({ id }) {
         <Dialog title={labels[dialog]} className="generation-review" busy={busy} onClose={() => setDialog('')}>
           <form className="fields" onSubmit={submit}>
             {dialog === 'rename' && <label>Resume title<input name="title" maxLength={60} required pattern=".*\S.*" defaultValue={title} /></label>}
-            {dialog === 'delete' && <p>Delete version {version} of “{title}” and its saved copies permanently? Other versions will stay saved.</p>}
+            {dialog === 'delete' && <p>Delete version {version} of “{title}” permanently? Other versions and frozen application copies stay saved.</p>}
             {dialog === 'review' && (
               <>
                 <p>Compare the generated summary and descriptions with your saved profile. Delete this version if anything is inaccurate.</p>

@@ -33,7 +33,18 @@ function gemini({ key, model, instructions, input, schema }) {
   };
 }
 
-async function generateStructured({ instructions, data, schema, validator }, send = fetch) {
+let active = 0;
+async function generateStructured(request, send) {
+  if (active >= 2) throw new ServiceError(503, "AI is busy. Please retry shortly.");
+  active++;
+  try {
+    return await generate(request, send);
+  } finally {
+    active--;
+  }
+}
+
+async function generate({ instructions, data, schema, validator }, send = fetch) {
   const { AI_PROVIDER = "chat", AI_API_KEY: key, AI_MODEL: model } = process.env;
   const adapter = new Map([["chat", chat], ["gemini", gemini]]).get(AI_PROVIDER);
   if (!adapter || !key?.trim() || !model?.trim()) throw unavailable();

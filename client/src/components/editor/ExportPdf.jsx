@@ -11,7 +11,7 @@ import A4Preview from './A4Preview'
 import { initialDocument, pdfName, templates } from './document'
 import './ExportPdf.css'
 
-export default function ExportPdf({ id, draft, onOpenChange, onReview }) {
+export default function ExportPdf({ id, snapshot, draft, onOpenChange, onReview }) {
   const [step, setStep] = useState('')
   const [busy, setBusy] = useState(false)
   function show(next) {
@@ -38,21 +38,21 @@ export default function ExportPdf({ id, draft, onOpenChange, onReview }) {
           {draft.failure && <p role="alert">{draft.failure.message}</p>}
           <Button disabled={busy || draft.failure?.conflict} onClick={saveLatest}>{busy ? 'Saving…' : 'Save and export latest'}</Button>
           <Button variant="outline" disabled={busy} onClick={() => show('previous')}>Export last saved revision</Button>
-        </div> : <SavedPreview id={id} previous={step === 'previous'} busy={busy} setBusy={setBusy}
+        </div> : <SavedPreview id={id} snapshot={snapshot} previous={step === 'previous'} busy={busy} setBusy={setBusy}
           onReview={onReview && (() => { show(''); onReview() })} />}
       </Dialog>, document.body)}
   </>
 }
 
-function SavedPreview({ id, ...props }) {
+function SavedPreview({ id, snapshot, ...props }) {
   const { career } = useAuth()
-  const load = useCallback(signal => career.getResume(id, signal), [career, id])
+  const load = useCallback(signal => snapshot ? career.snapshot(snapshot, signal) : career.getResume(id, signal), [career, id, snapshot])
   const resource = useResource(load, 'resume')
   return resource.loading || resource.error ? <LoadState {...resource} />
-    : <DownloadForm resume={resource.data} {...props} />
+    : <DownloadForm snapshot={snapshot} resume={resource.data} {...props} />
 }
 
-function DownloadForm({ resume, previous, busy, setBusy, onReview }) {
+function DownloadForm({ snapshot, resume, previous, busy, setBusy, onReview }) {
   const { career } = useAuth()
   const model = useMemo(() => initialDocument(resume), [resume])
   const [filename, setFilename] = useState(() => {
@@ -76,7 +76,7 @@ function DownloadForm({ resume, previous, busy, setBusy, onReview }) {
     try {
       const { data } = await career.exportPdf(resume.id, {
         filename: safeName, revision: resume.revision, confirmed,
-      }, () => setStatus('Downloading PDF…'))
+      }, () => setStatus('Downloading PDF…'), snapshot)
       if (data.type !== 'application/pdf' || !data.size) {
         setStatus('')
         setError('Invalid PDF response. Please try again.')

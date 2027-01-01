@@ -4,6 +4,7 @@ const validate = require("../middleware/validation");
 const { readSession, requireUser } = require("../middleware/auth");
 
 router.use(readSession, requireUser);
+router.use("/applications", require("./applications"));
 router.use("/verifications", require("./verifications"));
 router.use("/resumes", require("./resumes"));
 router.use("/job-analyses", require("./jobAnalyses"));

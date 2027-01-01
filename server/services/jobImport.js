@@ -1,12 +1,12 @@
-const { load } = require("cheerio/slim");
+const { parseHtml, textContent } = require("./html");
 const { readPublic } = require("./publicWeb");
 const ServiceError = require("./ServiceError");
 const fallback = () => new ServiceError(422, "Could not read a public job posting. Paste the job description instead.");
 
-function posting($) {
-  for (const el of $('script[type="application/ld+json"]')) {
+function posting({ all }) {
+  for (const el of all('script[type="application/ld+json"]')) {
     try {
-      const tree = JSON.parse($(el).text());
+      const tree = JSON.parse(textContent(el));
       const nodes = [tree].flat().flatMap(node => node?.["@graph"] ?? node);
       const job = nodes.find(node => [node?.["@type"]].flat().includes("JobPosting"));
       if (job) return job;
@@ -15,11 +15,6 @@ function posting($) {
     }
   }
   return {};
-}
-
-function clean($) {
-  if ($("*").length > 15000) throw fallback();
-  $("script,style,form,noscript,nav,footer,svg,iframe,template,[hidden],[aria-hidden=true]").remove();
 }
 
 // Walk once instead of inserting new siblings for every paragraph.
@@ -38,36 +33,36 @@ function visibleText(nodes) {
 }
 
 function parseJob(html) {
-  if (html.split("<", 32001).length > 32000) throw fallback();
-  const $ = load(html);
-  const job = posting($);
+  const page = parseHtml(html);
+  const { first, text } = page;
+  const job = posting(page);
   const plain = value => typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, 160) : "";
-  const pageTitle = plain($("head title").first().text() || $("title").first().text());
+  const pageTitle = plain(text("head title") || text("title"));
   // Some job boards place the employer logo in navigation removed below.
-  const board = $('meta[property="og:url"]').attr("content");
+  const board = first('meta[property="og:url"]')?.attribs.content;
   const application = /^Job Application for /i.test(pageTitle) || URL.parse(board)?.hostname === "job-boards.greenhouse.io";
-  const logos = new Set(application ? $("img[alt]").toArray().map(image => plain($(image).attr("alt")))
+  const logos = new Set(application ? page.all("img[alt]").map(image => plain(image.attribs.alt))
     .filter(alt => /^.+ logo$/i.test(alt) && !/^greenhouse logo$/i.test(alt)) : []);
-  clean($);
+  page.clean();
   const address = [job.jobLocation].flat()[0]?.address;
   const location = typeof address === "string" ? address :
     [address?.addressLocality, address?.addressRegion, address?.addressCountry?.name ?? address?.addressCountry]
       .filter(value => typeof value === "string").join(", ");
-  const source = typeof job.description === "string" && job.description.trim() ? load(job.description) : null;
-  if (source) clean(source);
-  const area = $("[itemprop=description], .job__description, .job-description, #job-description, #content").first();
-  const body = source ? source.root() : area.length ? area : $("main,article,[role=main]").first();
-  const description = visibleText(body);
+  const source = typeof job.description === "string" && job.description.trim() ? parseHtml(job.description) : null;
+  source?.clean();
+  const area = first("[itemprop=description], .job__description, .job-description, #job-description, #content");
+  const body = source?.root || area || first("main,article,[role=main]");
+  const description = body ? visibleText([body]) : "";
   if (description.length < 60 || /verify you are human|enable javascript to continue|access denied|captcha/i.test(description)) {
     throw fallback();
   }
   return {
-    title: plain(job.title) || plain($("h1").first().text()),
+    title: plain(job.title) || plain(text("h1")),
     company: plain(job.hiringOrganization?.name) || plain(pageTitle.match(/^Job Application for .+ at (.+)$/i)?.[1])
-      || plain($("[itemprop=hiringOrganization], .company-name").first().text())
+      || plain(text("[itemprop=hiringOrganization], .company-name"))
       || (logos.size === 1 ? [...logos][0].slice(0, -5) : ""),
     location: plain(location) || (job.jobLocationType === "TELECOMMUTE" ? "Remote" :
-      plain($("[itemprop=jobLocation], .job__location, .location").first().text())),
+      plain(text("[itemprop=jobLocation], .job__location, .location"))),
     description: description.slice(0, 20000),
     truncated: description.length > 20000,
   };
@@ -81,4 +76,4 @@ async function importJob(input, options) {
   }
 }
 
-module.exports = { importJob, parseJob, clean, visibleText };
+module.exports = { importJob, parseJob, visibleText };

@@ -1,4 +1,5 @@
 # Local configuration
+.netlify/
 .env
 .env.*
 !.env.example

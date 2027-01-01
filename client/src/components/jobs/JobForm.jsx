@@ -6,9 +6,9 @@ import { errorMessage } from '../../services/api'
 
 const empty = { title: '', company: '', location: '', description: '' }
 
-export default function JobForm({ initial, busy, setBusy, onSave, onCancel }) {
+export default function JobForm({ initial, seed, busy, setBusy, onSave, onCancel }) {
   const { career } = useAuth()
-  const [job, setJob] = useState(initial?.job ?? empty)
+  const [job, setJob] = useState(initial?.job ?? seed ?? empty)
   const [byUrl, setByUrl] = useState(false)
   const [url, setUrl] = useState('')
   const [notice, setNotice] = useState('')

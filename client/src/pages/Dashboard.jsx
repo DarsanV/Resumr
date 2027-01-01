@@ -1,3 +1,4 @@
+import Overview from '../components/dashboard/Overview'
 import { useState } from 'react'
 import { Link, useLocation, useOutletContext, useSearchParams } from 'react-router-dom'
 import { Plus, Search, Sparkles, FileText, ChevronRight } from 'lucide-react'
@@ -11,7 +12,6 @@ import NewDraft from '../components/dashboard/NewDraft'
 import ResumeCard from '../components/dashboard/ResumeCard'
 import ExportPdf from '../components/editor/ExportPdf'
 import TemplateGallery from '../components/resume/TemplateGallery'
-import './Dashboard.css'
 
 export default function Dashboard() {
   const { career } = useAuth()
@@ -48,6 +48,7 @@ export default function Dashboard() {
 
   if (resource.loading || resource.error) return <LoadState {...resource} />
 
+  const showOverview = params.get('view') !== 'resumes' && !template
   const drafts = resource.data.filter(item => !item.seriesId)
   const versions = resource.data.filter(item => item.seriesId)
   const generated = versions.filter(item => item.status !== 'edited')
@@ -57,10 +58,11 @@ export default function Dashboard() {
 
   return (
     <>
-      <title>My resumes — Resumr</title>
+      <title>Dashboard — Resumr</title>
+      {showOverview && <Overview />}
       <div className="dashboard-title">
         <div>
-          <h1>My resumes</h1>
+          {showOverview ? <h2 id="resumes">My resumes</h2> : <h1>My resumes</h1>}
           <p>Fill in your <Link to="/dashboard/profile">career profile</Link> to add your details to new drafts.</p>
         </div>
         <div className="dashboard-actions">

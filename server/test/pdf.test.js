@@ -123,7 +123,7 @@ test("duplicate and worker guards release after timeout and renderer failure", a
     return { newContext: () => new Promise(() => {}), close: async () => { closed++; } };
   } };
   const run = id => generatePdf(id, model, { engine: stalled, timeout: 80 });
-  const pending = Promise.all(["a", "b"].map(id => assert.rejects(run(id), { status: 504 })));
+  const pending = assert.rejects(run("a"), { status: 504 });
   await assert.rejects(run("a"), { status: 409 });
   await assert.rejects(run("c"), { status: 503 });
   await pending;
@@ -131,7 +131,7 @@ test("duplicate and worker guards release after timeout and renderer failure", a
     return { newContext: async () => { throw new Error(); }, close: async () => { closed++; } };
   } };
   await assert.rejects(generatePdf("a", model, { engine: broken }), { status: 503 });
-  assert.equal(closed, 3);
+  assert.equal(closed, 2);
   assert.ok((await generatePdf("a", model)).length > 0);
 });
 

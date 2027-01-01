@@ -1,6 +1,7 @@
+import { LinkAction } from '../components/applications/Links'
 import { useCallback, useEffect, useState } from 'react'
 import { History, Plus, RotateCw, Trash2 } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { errorMessage } from '../services/api'
 import useResource from '../services/useResource'
@@ -12,13 +13,14 @@ import VerificationReport from '../components/verify/VerificationReport'
 import './Verify.css'
 
 export default function Verify() {
-  const { career } = useAuth()
+  const { career, user } = useAuth()
   const [params, setParams] = useSearchParams()
   const id = params.get('report')
   const history = useResource(career.verifications, 'verifications')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [draft, setDraft] = useState(null)
+  const { state } = useLocation()
+  const [draft, setDraft] = useState(state?.owner === user.id ? state.verification : null)
   const [notice, setNotice] = useState('')
   const refresh = history.retry
   const pendingHistory = history.data?.some(item => item.status === 'running' && item.id !== id)
@@ -130,6 +132,7 @@ function Saved({ id, submit, busy, error, refresh, deleted, refine }) {
   return (
     <div className="verify-result">
       <div className="verify-actions">
+        {data.status !== 'failed' && <LinkAction resource="verification" id={id} />}
         <Button disabled={busy} onClick={() => submit({ requestId }, id)}><RotateCw size={16} />Re-verify</Button>
         <Button disabled={busy} variant="outline" onClick={() => refine(data.input)}>Add details</Button>
         <button disabled={busy} className="danger" onClick={() => setConfirm(true)}><Trash2 size={16} />Delete report</button>

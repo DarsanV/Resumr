@@ -1,6 +1,6 @@
-const { load } = require("cheerio/slim");
+const { parseHtml, textContent } = require("../html");
 const { readPublic } = require("../publicWeb");
-const { clean, visibleText, parseJob } = require("../jobImport");
+const { visibleText, parseJob } = require("../jobImport");
 const { webAddress, domainOf, companyKey, redact } = require("./input");
 
 const cache = new Map();
@@ -11,20 +11,19 @@ const matches = (host, suffix) => host === suffix || host.endsWith("." + suffix)
 const isPublic = url => webAddress(url.href);
 
 function pageInfo({ data, url }) {
-  if (data.split("<", 32001).length > 32000) throw new Error();
-  const $ = load(data);
+  const page = parseHtml(data);
   // Keep navigation and footer URLs for discovery before cleaning article text.
-  const anchors = $("a[href]").slice(0, 500);
-  clean($);
-  const text = visibleText($("body").length ? $("body") : $.root()).slice(0, 50000);
-  const title = short($("title").first().text() || $("h1").first().text());
+  const anchors = page.all("a[href]").slice(0, 500);
+  page.clean();
+  const text = visibleText([page.first("body") || page.root]).slice(0, 50000);
+  const title = short(page.text("title") || page.text("h1"));
   if (!title || text.length < 40 || /captcha|request has been blocked|access denied|verify you are human|just a moment|sign in to continue|enable javascript to continue/i.test(title + text.slice(0, 500))) throw new Error();
   const links = [];
   for (const node of anchors) {
-    const link = URL.parse($(node).attr("href"), url);
-    if (link && isPublic(link)) links.push({ label: short($(node).text()), url: link.href });
+    const link = URL.parse(node.attribs.href, url);
+    if (link && isPublic(link)) links.push({ label: short(textContent(node)), url: link.href });
   }
-  return { title, text, links, name: short($('meta[property="og:site_name"]').first().attr("content")) };
+  return { title, text, links, name: short(page.first('meta[property="og:site_name"]')?.attribs.content) };
 }
 
 function referenceCategory(url) {
@@ -59,7 +58,7 @@ async function collect(input, { read = readPublic, refresh = false, search = pro
     const response = await read(url, { signal, consume, json: true, timeout: 5000,
       allowed: next => next.origin === new URL(url).origin });
     const value = { ...response, data: project(response.data) };
-    if (read === readPublic) {
+    if (read === readPublic && Buffer.byteLength(JSON.stringify(value)) <= 32768) {
       if (cache.size >= 200) cache.delete(cache.keys().next().value);
       cache.set(url, { value, expires: Date.now() + ttl });
     }

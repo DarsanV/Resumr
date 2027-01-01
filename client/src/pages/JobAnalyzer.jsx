@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router-dom'
+import { useCallback, useRef, useState } from 'react'
 import { History, Plus } from 'lucide-react'
 import { useAuth } from '../auth/useAuth'
 import { errorMessage } from '../services/api'
@@ -11,9 +12,25 @@ import JobReport from '../components/jobs/JobReport'
 import './JobAnalyzer.css'
 
 export default function JobAnalyzer() {
+  const [params] = useSearchParams()
+  const id = params.get('analysis')
+  return id ? <Selected key={id} id={id} /> : <Analyzer />
+}
+
+function Selected({ id }) {
+  const { career } = useAuth()
+  const load = useCallback(() => /^[a-f0-9]{24}$/.test(id) ? career.getAnalysis(id) : Promise.reject(new Error()), [career, id])
+  const result = useResource(load, 'analysis')
+  return result.loading || result.error ? <LoadState {...result} /> : <Analyzer initial={result.data} />
+}
+
+function Analyzer({ initial }) {
   const { career } = useAuth()
   const history = useResource(career.listAnalyses, 'analyses')
-  const [report, setReport] = useState(null)
+  const { state } = useLocation()
+  const { user } = useAuth()
+  const [seed, setSeed] = useState(state?.owner === user.id ? state.job : null)
+  const [report, setReport] = useState(initial)
   const [editing, setEditing] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState('')
@@ -22,6 +39,7 @@ export default function JobAnalyzer() {
   const heading = useRef(null)
 
   function show(next, message = '', edit = false) {
+    setSeed(null)
     setReport(next)
     setEditing(edit)
     setNotice(message)
@@ -77,7 +95,7 @@ export default function JobAnalyzer() {
           <JobReport report={report} busy={!!busy} onEdit={() => show(report, '', true)}
             onDelete={() => { setError(''); setConfirm(true) }} />
         ) : (
-          <JobForm key={report?.id || 'new'} initial={report} busy={busy} setBusy={setBusy}
+          <JobForm seed={seed} key={report?.id || 'new'} initial={report} busy={busy} setBusy={setBusy}
             onCancel={() => show(report)} onSave={analysis => {
               show(analysis, 'Analysis saved.')
               history.retry()

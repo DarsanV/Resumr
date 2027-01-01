@@ -34,17 +34,22 @@ router.get("/", async (req, res) => {
   const filter = { owner: req.user._id };
   if (req.query.series !== undefined) {
     if (!isObjectIdOrHexString(req.query.series)) throw missing();
-    filter.seriesId = req.query.series;
+    filter.seriesId = new Types.ObjectId(req.query.series);
   }
-  const records = await Resume.find(filter)
-    .select("-jobSnapshot -match -requestId" + (filter.seriesId ? " -snapshot -content -layout" : "")).sort({ createdAt: -1 });
-  const resumes = records.map(record => {
-    const item = serialize(record);
-    if (item.seriesId || item.layout) delete item.content;
-    if (item.seriesId || item.layout || item.content) delete item.snapshot;
-    if (item.seriesId) delete item.layout;
-    return item;
-  });
+  // Project only the visible draft preview in MongoDB. Avoid transferring or
+  // hydrating all the historical snapshots for a version list.
+  const resumes = await Resume.aggregate([
+    { $match: filter },
+    { $sort: { createdAt: -1 } },
+    { $project: {
+      _id: 0, id: "$_id", title: 1, template: 1, status: 1, targetRole: 1, version: 1,
+      seriesId: 1, analysisId: 1, createdAt: 1, updatedAt: 1, workingSeriesId: 1, parentId: 1,
+      revision: { $ifNull: ["$revision", 0] },
+      layout: { $cond: ["$seriesId", "$$REMOVE", "$layout"] },
+      content: { $cond: [{ $or: ["$seriesId", "$layout"] }, "$$REMOVE", "$content"] },
+      snapshot: { $cond: [{ $or: ["$seriesId", "$layout", "$content"] }, "$$REMOVE", "$snapshot"] },
+    } },
+  ]);
   res.json({ success: true, resumes });
 });
 

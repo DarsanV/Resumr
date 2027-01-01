@@ -17,6 +17,7 @@ const daily = rateLimit({
   message: { success: false, message: "Daily verification limit reached. Try again in 24 hours." },
 });
 let workers = 0;
+const pending = new Set();
 
 function summary(record) {
   const { id, analysisId, seriesId, parentId, status, createdAt, finishedAt, report, input } = record;
@@ -69,7 +70,7 @@ async function start(req, res) {
     if (!analysis) throw new ServiceError(404, "Job analysis not found.");
     job = analysis.job;
   }
-  if (workers >= 6) throw new ServiceError(503, "Verification is busy. Try again shortly.");
+  if (workers >= 2) throw new ServiceError(503, "Verification is busy. Try again shortly.");
   workers++;
   let record;
   try {
@@ -84,7 +85,9 @@ async function start(req, res) {
     throw error;
   }
   // Storage outages are recovered by the stale-report check. Never log evidence.
-  finish(record).catch(() => console.error("Verification status could not be saved"));
+  const work = finish(record).catch(() => console.error("Verification status could not be saved"));
+  pending.add(work);
+  work.finally(() => pending.delete(work));
   res.status(202).json({ success: true, verification: summary(record) });
 }
 router.post("/", validateStart, minute, daily, start);
@@ -118,3 +121,4 @@ router.delete("/:id", async (req, res) => {
 });
 
 module.exports = router;
+module.exports.drain = () => Promise.allSettled([...pending]);

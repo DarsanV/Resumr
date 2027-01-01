@@ -1,3 +1,5 @@
+const { join } = require("node:path");
+const mongoose = require("mongoose");
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
@@ -8,6 +10,43 @@ const career = require("./routes/career");
 
 const app = express();
 app.disable("x-powered-by");
+const production = process.env.NODE_ENV === "production";
+// Trust only the immediate platform ingress. Never accept arbitrary hop counts.
+if (production && process.env.RENDER === "true") app.set("trust proxy", 1);
+app.use((req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Content-Security-Policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'",
+  });
+  if (production) res.set("Strict-Transport-Security", "max-age=31536000");
+  next();
+});
+
+if (production) {
+  const dist = join(__dirname, "../client/dist");
+  const staticFiles = express.static(dist, { index: false, redirect: false });
+  app.use("/assets", express.static(join(dist, "assets"), { immutable: true, maxAge: "1y" }));
+  app.use((req, res, next) => {
+    if (/^\/api(?:\/|$)/i.test(req.path)) return next();
+    res.set("Cache-Control", "no-cache");
+    staticFiles(req, res, next);
+  });
+  app.get(/^(?!\/(?:api|assets)(?:\/|$)).*/i, (req, res, next) => {
+    if (!req.accepts("html")) return next();
+    res.sendFile(join(dist, "index.html"));
+  });
+}
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  const origin = req.get("Origin");
+  if (origin && origin !== process.env.CLIENT_URL) {
+    return res.status(403).json({ success: false, message: "Request origin rejected." });
+  }
+  next();
+});
 app.use(cors({
   origin: process.env.CLIENT_URL,
   credentials: true,
@@ -26,6 +65,21 @@ app.use((req, res, next) => {
 
 app.get("/api/health", (req, res) => {
   res.json({ success: true, message: "Resumr API is running" });
+});
+
+let probe;
+let checked = 0;
+app.get("/api/ready", async (req, res) => {
+  let ready = false;
+  if (!app.locals.draining && mongoose.connection.readyState === 1) {
+    if (!probe || Date.now() - checked > 3000) {
+      checked = Date.now();
+      probe = mongoose.connection.db.command({ ping: 1 }, { timeoutMS: 2000 })
+        .then(result => result.ok === 1, () => false);
+    }
+    ready = await probe;
+  }
+  res.status(ready ? 200 : 503).json({ success: ready });
 });
 
 app.use("/api", rateLimit({
@@ -52,7 +106,7 @@ app.use((error, req, res, next) => {
   if (error.status === 400 || error.status === 415 || error.name === "ValidationError") {
     return res.status(400).json({ success: false, message: "Invalid request data." });
   }
-  console.error("Request failed", error.name);
+  console.error("Request failed");
   res.status(500).json({ success: false, message: "Something went wrong. Please try again." });
 });
 

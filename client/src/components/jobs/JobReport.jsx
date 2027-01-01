@@ -1,3 +1,4 @@
+import { LinkAction } from '../applications/Links'
 import { Link } from 'react-router-dom'
 import { Check, ShieldCheck, Pencil, Sparkles, Trash2 } from 'lucide-react'
 import Button from '../common/Button'
@@ -86,6 +87,7 @@ export default function JobReport({ report, onEdit, onDelete, busy }) {
           <p className="job-description">{job.description}</p>
         </details>
         <div className="job-actions">
+          {!busy && <LinkAction resource="analysis" id={report.id} report={report} />}
           {!busy && <Button to={'/dashboard/generate?analysis=' + report.id}><Sparkles size={16} />Generate resume</Button>}
           {!busy && <Button variant="outline" to={'/dashboard/verify?analysis=' + report.id}><ShieldCheck size={16} />Verify company</Button>}
           <Button variant="outline" disabled={busy} onClick={onEdit}><Pencil size={16} />Edit job</Button>

@@ -22,6 +22,12 @@ ${readFileSync(join(__dirname, "print.css"), "utf8")}</style><div id="pages"></d
 const platformKeys = ["HOME", "PATH", "TEMP", "TMP", "TMPDIR", "SystemRoot", "USERPROFILE", "LOCALAPPDATA", "LANG"];
 const browserEnv = Object.fromEntries(platformKeys.filter(key => process.env[key]).map(key => [key, process.env[key]]));
 const active = new Set();
+const browsers = new Set();
+let stopping = false;
+async function closeBrowsers() {
+  stopping = true;
+  await Promise.allSettled([...browsers].map(browser => browser.close()));
+}
 const invalid = message => new ServiceError(422, message);
 
 function prepare(record) {
@@ -76,12 +82,14 @@ async function print(browser, data) {
 
 async function generatePdf(account, record, { engine = chromium, timeout = 20000 } = {}) {
   if (active.has(account)) throw new ServiceError(409, "An export is already running. Wait for it to finish.");
-  if (active.size >= 2) throw new ServiceError(503, "Both PDF workers are busy. Try again shortly.");
+  if (stopping || active.size) throw new ServiceError(503, "PDF export is busy. Try again shortly.");
   const data = prepare(record);
   active.add(account);
   let browser, timer;
   try {
     browser = await engine.launch({ env: browserEnv, chromiumSandbox: true, headless: true, timeout: 8000 });
+    browsers.add(browser);
+    if (stopping) throw new ServiceError(503, "Server restarting. Please retry.");
     const deadline = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new ServiceError(504, "PDF generation timed out. Please retry.")), timeout);
     });
@@ -94,9 +102,10 @@ async function generatePdf(account, record, { engine = chromium, timeout = 20000
     try {
       await browser?.close();
     } finally {
+      browsers.delete(browser);
       active.delete(account);
     }
   }
 }
 
-module.exports = { generatePdf };
+module.exports = { generatePdf, closeBrowsers };

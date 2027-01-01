@@ -4,6 +4,7 @@ const { once } = require("node:events");
 const mongoose = require("mongoose");
 const Verification = require("../models/CompanyVerification");
 const JobAnalysis = require("../models/JobAnalysis");
+const { Application, Activity, Snapshot } = require("../models/Application");
 const User = require("../models/User");
 const { Resume, Profile } = require("../models/career");
 
@@ -20,6 +21,10 @@ module.exports = async function liveApp(t) {
   t.after(async () => {
     try {
       const ids = await User.find({ email: { $in: accounts.map(a => a.email) } }).distinct("_id");
+      for (const collection of [Application, Activity, Snapshot]) {
+        await collection.deleteMany({ owner: { $in: ids } });
+        assert.equal(await collection.countDocuments({ owner: { $in: ids } }), 0);
+      }
       await Verification.deleteMany({ owner: { $in: ids } });
       assert.equal(await Verification.countDocuments({ owner: { $in: ids } }), 0);
       await JobAnalysis.deleteMany({ owner: { $in: ids } });
@@ -35,7 +40,7 @@ module.exports = async function liveApp(t) {
     }
   });
   assert.equal((await mongoose.connection.db.admin().ping()).ok, 1);
-  await Promise.all([User.init(), Profile.init(), Resume.init(), JobAnalysis.init(), Verification.init()]);
+  await Promise.all([Application.init(), Activity.init(), Snapshot.init(), User.init(), Profile.init(), Resume.init(), JobAnalysis.init(), Verification.init()]);
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => server.close());
@@ -57,8 +62,13 @@ module.exports = async function liveApp(t) {
     const data = await response.json();
     assert.equal(response.status, status, method + " " + path);
     assert.equal(data.success, response.ok);
-    assert.equal(response.headers.get("access-control-allow-origin"), origin);
-    assert.equal(response.headers.get("access-control-allow-credentials"), "true");
+    if (extra.Origin && extra.Origin !== origin) {
+      assert.equal(response.status, 403);
+      assert.equal(response.headers.get("access-control-allow-origin"), null);
+    } else {
+      assert.equal(response.headers.get("access-control-allow-origin"), origin);
+      assert.equal(response.headers.get("access-control-allow-credentials"), "true");
+    }
     if (data.user) assert.deepEqual(Object.keys(data.user).sort(), ["email", "id", "name"]);
     const header = response.headers.get("set-cookie");
     if (header) {
